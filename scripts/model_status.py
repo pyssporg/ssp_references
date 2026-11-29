@@ -591,8 +591,129 @@ def _verdict_rows(
     return engine_rows, reference_rows
 
 
+_ENGINE_ORDER = ("ssp4sim", "omsimulator", "fmpy")
+
+
+def _engine_key(name: str) -> tuple[int, str]:
+    return (
+        _ENGINE_ORDER.index(name) if name in _ENGINE_ORDER else len(_ENGINE_ORDER),
+        name,
+    )
+
+
+def _engine_rows(
+    model_statuses: tuple[ModelStatus, ...],
+) -> tuple[
+    list[tuple[str, int, int, int, int, int, int, int]],
+    list[tuple[str, int, int, int]],
+]:
+    """Per-engine and per-pair totals, for the compatibility page.
+
+    Compatibility is reported at engine level: how many registered cases each
+    engine ran, and how the reference gates and engine-to-engine comparisons
+    stand. Per-model detail stays in models/STATUS.md.
+    """
+    engines: dict[str, dict[str, object]] = {}
+    pairs: dict[tuple[str, str], dict[str, int]] = {}
+    for model in model_statuses:
+        for case in model.cases:
+            for backend in case.backends:
+                engine = engines.setdefault(
+                    backend.name,
+                    {
+                        "models": set(),
+                        "cases": 0,
+                        "ok": 0,
+                        "failed": 0,
+                        "missing": 0,
+                        "refs": {},
+                    },
+                )
+                engine["models"].add(model.name)
+                engine["cases"] += 1
+                state = backend.simulation.state
+                if state in ("ok", "failed", "missing"):
+                    engine[state] += 1
+                refs = engine["refs"]
+                for comparison in backend.reference_comparisons:
+                    verdict = comparison.status or "missing"
+                    refs[verdict] = refs.get(verdict, 0) + 1
+                for comparison in backend.engine_comparisons:
+                    pair = pairs.setdefault(
+                        (comparison.reference, comparison.candidate),
+                        {"pass": 0, "fail": 0, "invalid": 0},
+                    )
+                    verdict = comparison.status or "missing"
+                    if verdict in pair:
+                        pair[verdict] += 1
+
+    engine_rows = []
+    for name in sorted(engines, key=_engine_key):
+        engine = engines[name]
+        refs = engine["refs"]
+        engine_rows.append(
+            (
+                name,
+                len(engine["models"]),
+                engine["cases"],
+                engine["ok"],
+                engine["missing"],
+                refs.get("pass", 0),
+                refs.get("fail", 0),
+                refs.get("not_evaluated", 0),
+            )
+        )
+    pair_rows = [
+        (
+            f"{reference} ~ {candidate}",
+            verdicts["pass"],
+            verdicts["fail"],
+            verdicts["invalid"],
+        )
+        for (reference, candidate), verdicts in sorted(
+            pairs.items(), key=lambda item: (_engine_key(item[0][0]), _engine_key(item[0][1]))
+        )
+    ]
+    return engine_rows, pair_rows
+
+
+def _print_compatibility(model_statuses: tuple[ModelStatus, ...]) -> None:
+    engine_rows, pair_rows = _engine_rows(model_statuses)
+    lines = [
+        "<!-- BEGIN GENERATED ENGINE COMPATIBILITY",
+        "     (regenerate: python3 scripts/model_status.py --compatibility) -->",
+        "",
+    ]
+    lines.extend(
+        _markdown_table(
+            [
+                "Engine",
+                "Models",
+                "Cases",
+                "Ok",
+                "Missing",
+                "Ref pass",
+                "Ref fail",
+                "Ref N/E",
+            ],
+            engine_rows,
+        )
+    )
+    lines.extend(
+        [
+            "",
+            "Engine-to-engine agreement, only where a comparison was recorded",
+            "(reference ~ candidate):",
+            "",
+        ]
+    )
+    lines.extend(_markdown_table(["Pair", "Pass", "Fail", "Invalid"], pair_rows))
+    lines.extend(["", "<!-- END GENERATED ENGINE COMPATIBILITY -->"])
+    print("\n".join(lines))
+
+
 def _markdown_cell(value: str) -> str:
-    return value.replace("|", "\\|")
+    return str(value).replace("|", "\\|")
 
 
 def _markdown_table(
@@ -796,6 +917,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "table. Read-only; redirect stdout to regenerate the file."
         ),
     )
+    output.add_argument(
+        "--compatibility",
+        action="store_true",
+        help=(
+            "Emit the engine-compatibility block for FMI-COMPATIBILITY.md: "
+            "per-engine run and reference totals plus engine-to-engine "
+            "agreement. Honours --model and --case."
+        ),
+    )
     parser.add_argument(
         "--require-complete",
         action="store_true",
@@ -859,6 +989,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "unregistered_models": list(unregistered),
         }
         print(json.dumps(payload, indent=2, sort_keys=True))
+    elif args.compatibility:
+        _print_compatibility(model_statuses)
     else:
         _print_table(model_statuses, summary)
 

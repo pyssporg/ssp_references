@@ -18,8 +18,8 @@ Start here:
   reference baselines.
 - [Status snapshot](models/STATUS.md) — which engines have run each model and how
   the comparison gates stand.
-- [FMI compatibility](FMI-COMPATIBILITY.md) — which exporters' FMUs we import,
-  which tools import ours, and what is not covered yet.
+- [FMI compatibility](FMI-COMPATIBILITY.md) — engine compatibility summary,
+  which tools import our FMUs, and what is not covered yet.
 - [Documentation index](docs/README.md) — every guide and reference, routed by
   task.
 

@@ -396,3 +396,32 @@ def test_committed_markdown_is_current(capsys) -> None:
         "models/STATUS.md is out of date; regenerate it with:\n"
         "    python3 scripts/model_status.py --markdown > models/STATUS.md"
     )
+
+
+COMPATIBILITY_BEGIN = "<!-- BEGIN GENERATED ENGINE COMPATIBILITY"
+COMPATIBILITY_END = "<!-- END GENERATED ENGINE COMPATIBILITY -->"
+
+
+def test_committed_compatibility_block_is_current(capsys) -> None:
+    page = (REPO_ROOT / "FMI-COMPATIBILITY.md").read_text(encoding="utf-8")
+    start = page.find(COMPATIBILITY_BEGIN)
+    end = page.find(COMPATIBILITY_END)
+    assert 0 <= start < end, "FMI-COMPATIBILITY.md lost its generated block markers"
+    committed = page[start : end + len(COMPATIBILITY_END)]
+
+    assert main(["--compatibility"]) == 0
+    generated = capsys.readouterr().out.rstrip("\n")
+
+    assert committed == generated, (
+        "the engine table in FMI-COMPATIBILITY.md is out of date; regenerate it "
+        "with:\n    python3 scripts/model_status.py --compatibility"
+    )
+
+
+def test_compatibility_table_fits_eighty_columns() -> None:
+    page = (REPO_ROOT / "FMI-COMPATIBILITY.md").read_text(encoding="utf-8")
+    start = page.find(COMPATIBILITY_BEGIN)
+    end = page.find(COMPATIBILITY_END)
+    for line in page[start:end].splitlines():
+        if line.startswith("|"):
+            assert len(line) <= 80, line

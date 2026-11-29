@@ -17,7 +17,7 @@ Each row names the authoritative page for that job.
 | install and run one model | [`../README.md#quick-start`](../README.md#quick-start) |
 | choose a fixture | [`../models/README.md`](../models/README.md) |
 | see which models currently run on which engine | [`../models/STATUS.md`](../models/STATUS.md) |
-| check FMI import/export compatibility | [`../FMI-COMPATIBILITY.md`](../FMI-COMPATIBILITY.md) |
+| check engine and FMI compatibility | [`../FMI-COMPATIBILITY.md`](../FMI-COMPATIBILITY.md) |
 | build/simulate/compare a specific model | [`../README.md#work-with-one-model`](../README.md#work-with-one-model) |
 | understand metrics and gate verdicts | [`breakdown/05-operation/results-interpretation.md`](breakdown/05-operation/results-interpretation.md) |
 | understand build/runtime internals | [`breakdown/03-implementation/workflow.md`](breakdown/03-implementation/workflow.md) |

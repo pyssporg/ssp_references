@@ -7,33 +7,56 @@ Our FMI support is limited to **FMI 2**. We do not target FMI 3 or Scheduled
 Execution. Imported FMUs are consumed as Co-Simulation; export is Co-Simulation
 only. Target platform: Linux `x86_64`.
 
-Two directions are documented:
+Compatibility is reported at **engine** level, not per vendor model. The corpus
+is input, not a certification: it bundles FMI 2 FMUs from several exporters, and
+what we stand behind is whether our tooling builds, simulates, and compares that
+corpus on a given engine.
 
-1. **Import** — FMUs from other exporters that we have imported and simulated,
-   and the engines that ran them.
-2. **Export** — FMUs produced by pyssporg that another tool has loaded and
-   simulated, and which tool did it.
+## Engine compatibility
 
-Evidence rule: "recorded run" means a completed simulation manifest under
-`artifacts/simulation/` reported as `ok` in [`models/STATUS.md`](models/STATUS.md).
-A fixture that exists but has never been run is marked *none recorded*. Runtime
-versions of the engines are not pinned or recorded yet; the exporter versions
-below come from each FMU's `modelDescription.xml`.
+<!-- BEGIN GENERATED ENGINE COMPATIBILITY
+     (regenerate: python3 scripts/model_status.py --compatibility) -->
+
+| Engine | Models | Cases | Ok | Missing | Ref pass | Ref fail | Ref N/E |
+|---|---|---|---|---|---|---|---|
+| ssp4sim | 28 | 36 | 33 | 3 | 3 | 0 | 3 |
+| omsimulator | 25 | 33 | 31 | 2 | 3 | 1 | 3 |
+| fmpy | 5 | 7 | 7 | 0 | 2 | 0 | 2 |
+
+Engine-to-engine agreement, only where a comparison was recorded
+(reference ~ candidate):
+
+| Pair | Pass | Fail | Invalid |
+|---|---|---|---|
+| ssp4sim ~ omsimulator | 21 | 6 | 1 |
+| ssp4sim ~ fmpy | 7 | 0 | 0 |
+| omsimulator ~ fmpy | 7 | 0 | 0 |
+
+<!-- END GENERATED ENGINE COMPATIBILITY -->
+
+`Ok` counts simulations with a completed manifest; `Missing` counts
+registered cases with no artifact yet. `Ref pass`/`Ref fail` count comparisons
+against the fixture's reference baselines; `Ref not eval` counts diagnostic
+baselines that are recorded but not gated. A run being `ok` does not mean two
+engines agree — the second table counts that, and a `fail` there is evidence to
+read against the fixture, not a broken engine claim.
+
+Per-model detail, including every verdict and the responsible fixture, is in
+[`models/STATUS.md`](models/STATUS.md).
 
 ## Importing FMUs
 
-| Exporter | FMUs used | Exercised by | Recorded engine runs |
-|---|---|---|---|
-| [Reference FMUs](https://github.com/modelica/Reference-FMUs) v0.0.36 | BouncingBall, Dahlquist, Resource, Stair, VanDerPol | `models/fmu/` and the matching SSP fixtures | ssp4sim, OMSimulator; FMPy for Dahlquist and VanDerPol |
-| OpenModelica 1.26.1 | `Modelica.Blocks.Sources.Sine`/`Step`, `Modelica.Blocks.Math.Add`/`Gain`/`Product`, DivideGuard, InitGuard, LoopGain | `signal_*` fixtures | ssp4sim, OMSimulator |
-| Dymola 2024x Refresh 1 Beta 1 | dcmotor: `edrive_mass`, `emachine_model`, `stimuli_model` | `dcmotor` | ssp4sim, OMSimulator |
-| Dymola 2025x | ravs_v2: `ecs_hw`, `adaption`, `atmos`, `consumer`, `fuel` | `ravs_v2` | OMSimulator |
-| Simulink 8.11 (R2016b) with FMI Kit 2.7 | ravs_v2: `ecs_sw` | `ravs_v2` | OMSimulator |
-| Hopsan 2.23.0.20250820.1508 | ravs_v2: `interface_model` | `ravs_v2` | OMSimulator |
-| Parker Hannifin, Mobile Hydraulic Systems Division Europe | ravs_v2: `valve_model` | `ravs_v2` | OMSimulator |
-| Dymola 2020, Simulink 8.11 with FMI Kit 2.7, pyfmi-csv | ravs_v1: six FMUs (`0001_ECS_HW` … `BC`) | `ravs_v1` | none recorded (registered for ssp4sim and OMSimulator) |
+The corpus contains FMI 2 FMUs from exporters we do not maintain — the
+[Reference FMUs](https://github.com/modelica/Reference-FMUs), OpenModelica,
+Dymola, Simulink with FMI Kit, Hopsan, and Parker Hannifin — alongside FMUs we
+generate ourselves. Each fixture records where its FMUs came from in
+`models/ssp/<model>/FIXTURE.md`; the engine table above is the aggregate record
+of how far that input was exercised. We claim no support for a vendor's FMU
+beyond the fixture that includes it.
 
 ## Exporting FMUs
+
+These are our own outputs, so the importing tool is named explicitly.
 
 | Producer | Example FMU | Imported and simulated by | Evidence |
 |---|---|---|---|
@@ -81,6 +104,12 @@ One model and one engine:
 python3 scripts/build_models.py run GainOffset
 python3 scripts/run_simulations.py --model GainOffset --backend omsimulator
 python3 scripts/run_comparisons.py --model GainOffset
+```
+
+Refresh the engine table after a run:
+
+```bash
+python3 scripts/model_status.py --compatibility
 ```
 
 The per-case engine matrix is in [`models/STATUS.md`](models/STATUS.md); the

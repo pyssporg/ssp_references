@@ -47,8 +47,10 @@ The parameter interface declares the two effective structured targets,
 `'pipeA.L'` and `'pipeB.L'`. The legacy external SSV/SSM pair was almost
 entirely inert: only these two targets were mapped, and the remaining SSV
 members named no FMU variable. The SysML scenario set carries the legacy mapped
-values at full precision; both registered backends reproduce the previous
-physical-signal trajectories exactly (the `$wallTime` columns are run-dependent).
+values at full precision; each registered backend reproduces its own previous
+physical-signal trajectory (the `$wallTime` columns are run-dependent). Cross-
+engine agreement is a separate question and is not claimed: see
+[Engine-Specific Notes](#engine-specific-notes).
 
 ## Analyses
 
@@ -125,6 +127,28 @@ initial unknowns:
 - `--wallTime=true`
 - `--emitEvents=false`
 - `--inputExtrapolation=true`
+
+The engine pair `ssp4sim ~ omsimulator` does not pass its gate, and the verdict
+is expected rather than a defect in the fixture:
+
+- `Aircraft_State`, `Pamb`, and `TCoolingPack` are constant channels (input
+  value, sea-level ambient, and a post-first-step discrete output), so the gate
+  can judge none of them; only `TCoolingPack` differs, by one sample at `t=0`.
+- The thermal control loop
+  `ECS_HW.LHexTout → AdaptionUnit.sWsignals.TLiquid → ECS_SW.Input.TLiquid →
+  ECS_SW.TCoolingPack → ECS_HW.reqCoolingTemperature` is direct feedthrough.
+  ssp4sim runs the graph with `JacobiParallelTBB` and forward derivatives,
+  OMSimulator with input extrapolation, so the two masters break that loop
+  differently. The resulting startup transient misses the criterion by
+  32.34 K (`TLiquid`, `t=0.06`) and 17.54 K (`LHexTout`, `t=0.05`), while the
+  converged state agrees within 0.019 K.
+- ssp4sim writes no `t=0` row and starts outputs at their declared values;
+  OMSimulator logs its initial state at `t=0`. Raw differences at the first
+  sample (285.46 K, 26.96 K) are that logging offset, not dynamics.
+
+The same five gate reasons appear in the legacy `embrace` comparison, so this
+is not a regression from the rename. Use the pair to study loop-breaking
+behavior, not as an agreement gate.
 
 ## Typical Use
 

@@ -27,6 +27,7 @@ status: current
 - **Model policy**: signal invariants live in `workflow/model_policy.py`; registry data carries tolerances and reference applicability.
 - **Experiment packaging**: the build writes no `experiments.xml`; the analysis descriptor is the only experiment source.
 - **Campaign**: one build node per model is submitted once and reused by all cases of that model; one prepare node per case runs `run_simulations.py --prepare-only` and writes `setup.json`; per-backend simulation nodes run without rewriting it, then compare through `sequence_extensions` nodes.
+- **Status snapshot**: `scripts/model_status.py` reports build, per-backend simulation, and comparison-gate state from the registry and artifact manifests; it is stdlib-only and writes nothing.
 - **Registry**: a case names its `analysis` and `build`; the registry resolves `artifacts/models/<model>/<analysis>/<build>/`.
 - **Capability ownership**: `pyssp_workflow` composes `pyssp_standard`, `pyssp_simulate`, `pyssp_vv`, and `pyssp_sysml`; the FMI fixture additionally depends on the `pyfmi_sysml` composition layer and the `pyfmi_interfaces` emitters.
 

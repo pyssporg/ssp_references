@@ -23,6 +23,44 @@ class ArtifactLayout:
     case_name: str
     ssp_root: Path
     analysis_root: Path | None = None
+    artifacts_root: Path | None = None
+
+    @classmethod
+    def for_case(
+        cls,
+        model_name: str,
+        case_name: str,
+        *,
+        artifacts_root: Path,
+        build_name: str | None = None,
+        analysis_name: str | None = None,
+    ) -> "ArtifactLayout":
+        # Path rule shared by the registry and the read-only status view: a
+        # model build or analysis case is rooted at <analysis>/<build>, while a
+        # plain case is rooted at its own directory. The directory need not
+        # exist yet.
+        if build_name is not None or analysis_name is not None:
+            effective_build = build_name or "model"
+            effective_analysis = analysis_name or case_name
+            return cls(
+                model_name=model_name,
+                case_name=effective_analysis,
+                ssp_root=(
+                    artifacts_root
+                    / "models"
+                    / model_name
+                    / effective_analysis
+                    / effective_build
+                ),
+                analysis_root=artifacts_root / "analyses" / model_name / effective_analysis,
+                artifacts_root=artifacts_root,
+            )
+        return cls(
+            model_name=model_name,
+            case_name=case_name,
+            ssp_root=artifacts_root / "models" / model_name / case_name,
+            artifacts_root=artifacts_root,
+        )
 
     @classmethod
     def from_ssp_root(cls, ssp_root: Path) -> "ArtifactLayout":
@@ -55,6 +93,8 @@ class ArtifactLayout:
 
     @property
     def artifact_root(self) -> Path:
+        if self.artifacts_root is not None:
+            return self.artifacts_root
         return REPO_ROOT / "artifacts"
 
     @property

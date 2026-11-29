@@ -26,6 +26,7 @@ LEVEL_BY_FILE: dict[str, str] = {
     "test_fmu_artifacts.py": "contract",
     "test_legacy_experiment_fixtures.py": "integration",
     "test_markers.py": "static",
+    "test_model_status.py": "component",
     "test_pipeline_integration.py": "system",
     "test_suite_policy.py": "static",
     "test_sysml_fixtures.py": "integration",

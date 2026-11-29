@@ -7,3 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/model_status.py` reports each registered model's build state, per-backend simulation status, and comparison gate verdicts, with a `--json` form for tooling.
+
+### Changed
+
+- README and documentation restructured around getting started, finding a model, and the per-model workflow; stale layout, package-provenance, and reference-path statements corrected.

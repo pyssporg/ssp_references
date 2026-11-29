@@ -250,7 +250,7 @@ Repository code keeps only what is local to this fixture suite: artifact layout
 `artifacts/simulation_registry.json`), gate policy and tolerances
 (`workflow/gate.py`), signal invariants (`workflow/model_policy.py`), reference
 CSVs, and the fixture SysML and legacy bodies. Generic build, simulate,
-compare, and figure code lives in the vendored pyssp packages (`DD-013`).
+compare, and figure code lives in the installed pyssp packages (`DD-013`).
 
 ### Tool boundaries
 
@@ -342,6 +342,13 @@ artifact:
            v
   artifacts/comparisons/<model>/<analysis>/comparisons.json (batch summary)
 ```
+
+The schematic shows the three source layouts rather than every model: prepared
+FMUs (`BouncingBall`, `Dahlquist`, `Resource`, `Stair`, `VanDerPol`) carry only
+`fmu/`; Modelica source FMUs (the `Modelica.Blocks.*` set plus `DivideGuard`,
+`InitGuard`, `LoopGain`) add `build.py` and the `.mo` source; `architecture/`
+and `src/` belong to the SysML-authored `GainOffset`, and `architecture/` with
+`scenario.txt` to `scenario`.
 
 The flow is strictly left-to-right and top-to-bottom. No stage writes to a
 location owned by a previous or subsequent stage.

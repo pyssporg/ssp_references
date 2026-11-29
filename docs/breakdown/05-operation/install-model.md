@@ -9,7 +9,12 @@ status: current
 
 # Install model
 
-Default install takes one plain `pyssp-workflow` reference, whose metadata transitively pins the eight vendored distributions as tagged GitHub release wheel assets; development layers editable checkouts on the same default.
+This leaf describes the **install model** — how the package environment is
+supplied — not how to install or select a single fixture. To build, simulate,
+and compare one model, start from the [model catalog](../../../models/README.md)
+and the [Quick Start](../../../README.md#quick-start).
+
+Default install takes one plain `pyssp-workflow` reference, whose metadata transitively pins the eight distributions as tagged GitHub release wheel assets; development layers editable checkouts on the same default.
 
 - **Two families, base dependencies:** six pyssp capability libraries (`experimental-pyssp-standard`, `pyssp-workflow`, `pyssp-simulate`, `pyssp-sysml`, `pyssp-vv`, `sequence-extensions-flow`) plus the two SysML libraries, dialect `pycps-sysml` and FMI artifact `pyfmi-interfaces` (`INFO-012`), are base dependencies of `pyssp_workflow`; a plain install is complete, the only optional-dependencies group is `dev`, and the workflow library imports none of them.
 - **Default:** `requirements.txt` carries that single pin with no extras suffix; every wheel's metadata names its siblings as PEP 508 direct references to their release wheel URLs, so the version graph travels inside the wheels.

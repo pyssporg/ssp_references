@@ -36,8 +36,9 @@ Every test level should therefore be organized around three steps:
 
 Result comparison should use a small set of trusted oracles:
 
-- Reference trajectories stored alongside the shared FMU fixtures under
-  `models/fmu/<model>/references/`.
+- Reference trajectories stored with the SSP fixtures under
+  `models/ssp/<model>/references/*.csv` (`BouncingBall`, `Dahlquist`,
+  `GainOffset`, `VanDerPol`).
 - A trusted external engine such as OMSimulator.
 - Previously accepted engine results for regression detection.
 

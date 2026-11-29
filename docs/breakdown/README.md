@@ -2,6 +2,10 @@
 
 Canonical current state for the SSP reference fixture repository: why it exists, what it promises, how it is organized, and how it is checked.
 
+This tree is the canonical current state. Getting started and the per-model
+workflow live in the root [`README.md`](../../README.md); the task-based
+documentation index is [`docs/README.md`](../README.md).
+
 ## The Seven Layers
 
 - `00-intent/` - why the project exists, who it serves.

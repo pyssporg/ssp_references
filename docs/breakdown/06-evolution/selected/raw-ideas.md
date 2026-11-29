@@ -13,7 +13,10 @@ pb_exempt: true
 ---
 
 use pyssp standard to create all possible ssp and ssd
-- avoid manual xml definitions in the xitures such as models/ssp/signal_nested_parameter_bindings/ssp/SystemStructure.ssd, models/ssp/signal_nested_external_bindings/ssp/SystemStructure.ssd
+- avoid manual xml definitions in the fixtures: the only checked-in SSD body is
+  models/ssp/dcmotor/ssp/SystemStructure.ssd; generated SSDs belong under
+  artifacts/models/<model>/<analysis>/<build>/SystemStructure.ssd and should be
+  emitted from the SysML architecture
 
 
 ---

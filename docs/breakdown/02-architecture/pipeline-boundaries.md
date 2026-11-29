@@ -105,7 +105,7 @@ editable checkout from its own tree in the flat ecosystem workspace
 | `sequence_extensions` | Build/simulation/compare campaign orchestration |
 | `pyssp_vv` | Measurement, judgment, evidence, and reporting |
 
-The vendored checkout is the organization's experimental fork,
+The editable checkout is the organization's experimental fork,
 `pyssporg/pyssp_standard_exp` (branch `alpha`), not the released
 `pyssporg/pyssp_standard`. The checkout directory and distribution are named
 `pyssp_standard_exp` / `experimental-pyssp-standard`; only the import

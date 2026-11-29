@@ -4,6 +4,10 @@ Builds the `SimpleChain` architecture — two existing Modelica FMUs wired
 `Sine.y → Gain.u` — into an `.ssp`, then simulates it with the `ssp4sim`
 backend.
 
+This is a standalone minimal example, not a registered fixture. The curated
+fixture catalog and the per-model run path are in
+[`../../models/README.md`](../../models/README.md).
+
 ## Run
 
 From the workspace root, in the workspace venv:

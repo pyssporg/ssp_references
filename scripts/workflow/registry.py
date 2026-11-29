@@ -204,41 +204,30 @@ class SimulationRegistry:
                 if model.build is not None or case.analysis is not None:
                     build_name = model.build or "model"
                     analysis_name = case.analysis or case.name
-                    ssp_root = (
-                        REPO_ROOT
-                        / "artifacts"
-                        / "models"
-                        / model.name
-                        / analysis_name
-                        / build_name
-                    )
-                    analysis_root = (
-                        REPO_ROOT
-                        / "artifacts"
-                        / "analyses"
-                        / model.name
-                        / analysis_name
-                    )
                 else:
                     build_name = None
                     analysis_name = None
-                    ssp_root = (
-                        REPO_ROOT / "artifacts" / "models" / model.name / case.name
-                    )
-                    analysis_root = None
+
+                layout = ArtifactLayout.for_case(
+                    model.name,
+                    case.name,
+                    artifacts_root=REPO_ROOT / "artifacts",
+                    build_name=build_name,
+                    analysis_name=analysis_name,
+                )
 
                 specs.append(
                     SimulationCaseSpec(
                         model_name=model.name,
                         case_name=case.name,
-                        ssp_root=ssp_root,
+                        ssp_root=layout.ssp_root,
                         backends=selected_backends,
                         compare_signals=model.compare_signals,
                         reference_csvs=case.reference_csvs,
                         gate=case.gate,
                         build_name=build_name,
                         analysis_name=analysis_name,
-                        analysis_root=analysis_root,
+                        analysis_root=layout.analysis_root,
                     )
                 )
         return specs

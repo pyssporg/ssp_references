@@ -1,7 +1,10 @@
 # Root test suite
 
+This page covers the suite's levels, corpus gate, and SysML gate; the
+[documentation index](../docs/README.md) routes everything else.
+
 The root suite is the repository's cross-project gate. It proves two things the
-per-project suites cannot: that the hand-written seams between the vendored
+per-project suites cannot: that the hand-written seams between the pyssp
 projects still agree, and that the committed corpus the pipeline reads is
 present and parseable. It does not certify engines and it does not judge
 comparison trajectories — that is the build/simulate/compare workflow's job.
@@ -17,7 +20,7 @@ subject declares `@pytest.mark.level_*` itself and that marker wins.
 | static | `level_static` | source, marker and policy checks, no execution | `pytest -m level_static` |
 | unit | `level_unit` | one function or object in isolation | `pytest -m level_unit` |
 | component | `level_component` | one workflow module with collaborators faked | `pytest -m level_component` |
-| contract | `level_contract` | seams between vendored projects, both sides real | `pytest -m level_contract` |
+| contract | `level_contract` | seams between pyssp projects, both sides real | `pytest -m level_contract` |
 | integration | `level_integration` | committed fixtures plus generated outputs | `pytest -m level_integration` |
 | system | `level_system` | build -> simulate -> compare end to end | `pytest -m level_system` |
 | acceptance | `level_acceptance` | results judged against trusted baselines | `pytest -m level_acceptance` |

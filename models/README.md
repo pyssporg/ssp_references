@@ -1,9 +1,31 @@
 # Model Fixture Catalog
 
-This document lists every SSP and FMU fixture in the repository. Use it to
-quickly understand what models are available, what each one demonstrates,
-and which backends support it. SysML authoring conventions are in
+This document lists every SSP and FMU fixture in the repository: 33 SSP
+fixture directories in four architectural classes, plus the reusable FMU
+building blocks they are assembled from. 30 models / 38 cases are registered
+for simulation; three SSP fixtures are not. SysML authoring conventions are in
 [`docs/reference/sysml-naming.md`](../docs/reference/sysml-naming.md).
+
+First-time readers should follow the root [Quick start](../README.md#quick-start)
+to install and run one model end to end; this page is for choosing the next
+fixture.
+
+## Choose a model
+
+- **`FIXTURE.md`** is the model's contract: provenance, architecture, analyses,
+  expected behavior, and the failures the model is meant to catch. Read it
+  before calling a failed run a regression.
+- **`STATUS.md`** (generated) is observed: the last build, each engine's run,
+  and the gate verdict for every case. The `Backends` column in the tables below
+  is registration intent; STATUS reports observed state.
+- **Run one model:** the commands are in
+  [Work with one model](../README.md#work-with-one-model); add `--case` to
+  narrow a multi-case model. Artifacts land
+  under `artifacts/{models,simulation,comparisons}/<model>/`; see
+  [Results Interpretation](../docs/breakdown/05-operation/results-interpretation.md).
+- **Multi-case models:** `VanDerPol` (baseline/fast/slow),
+  `variation_source_swap`, `variation_attribute_set`,
+  `variation_conditional_requires`, `variation_conditional_excludes`.
 
 ## SSP Fixtures
 
@@ -75,7 +97,9 @@ SSPs that test specific packaging or runtime features.
 ## FMU Building Blocks
 
 Reusable signal-processing FMUs. These are the base units of the fixture
-hierarchy and are referenced by SSP fixtures during the build stage.
+hierarchy and are referenced by SSP fixtures during the build stage. A prepared
+FMU ships `fmu/` only; a Modelica source FMU adds `build.py` and its `.mo`
+file; a SysML-authored FMU carries `architecture/` and `src/`.
 
 | FMU | Source Type | Purpose |
 |-----|-------------|---------|
@@ -123,5 +147,5 @@ authored illegal combination is never built.
 
 ---
 
-*Last updated: when adding or removing fixtures, update this catalog and
-the corresponding FIXTURE.md files.*
+*When adding or removing fixtures, update this catalog and `STATUS.md`
+(regenerate with `python3 scripts/model_status.py --markdown > models/STATUS.md`).*

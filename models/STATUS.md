@@ -1,0 +1,108 @@
+<!-- GENERATED FILE — do not edit. Regenerate after build/simulate/compare:
+     python3 scripts/model_status.py --markdown > models/STATUS.md -->
+
+# Model status and engine compatibility
+
+Part of the [model catalog](README.md) and the [documentation index](../docs/README.md).
+
+Observed from the last recorded artifacts under `artifacts/`; it is a
+snapshot, not a certification. `ok` is a recorded completed run, `failed` a
+recorded error, `missing` an absent artifact, and `-` means the engine is not
+registered for that case. A run can be `ok` on two engines and still
+disagree: engine-to-engine agreement is the gate table below. Gate verdicts
+are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks
+for the model.
+
+## Engine runs
+
+| Model / case | Build | ssp4sim | omsimulator | fmpy |
+|---|---|---|---|---|
+| BouncingBall / baseline | ok | ok | ok | - |
+| Dahlquist / baseline | ok | ok | ok | ok |
+| ravs_v1 / baseline | ok | missing | missing | - |
+| ravs_v2 / baseline | ok | - | ok | - |
+| Resource / baseline | ok | ok | ok | - |
+| signal_delay_detector / baseline | ok | ok | ok | - |
+| signal_algebraic_loop / baseline | ok | ok | ok | - |
+| signal_nested_algebraic_loop / baseline | ok | ok | ok | - |
+| signal_fanout_gain / baseline | ok | ok | ok | ok |
+| signal_sine_gain_add / baseline | ok | ok | ok | - |
+| signal_step_add / baseline | ok | ok | ok | - |
+| signal_step_gain / baseline | ok | ok | ok | ok |
+| signal_init_chain_guard / baseline | ok | missing | ok | - |
+| signal_init_loop / baseline | ok | ok | ok | - |
+| signal_init_loop_guard / baseline | ok | missing | missing | - |
+| signal_step_product / baseline | ok | ok | ok | ok |
+| signal_init_chain / baseline | ok | ok | ok | - |
+| Stair / baseline | ok | ok | ok | - |
+| VanDerPol / baseline | ok | ok | ok | ok |
+| VanDerPol / fast | ok | ok | ok | ok |
+| VanDerPol / slow | ok | ok | ok | ok |
+| dcmotor / baseline | ok | ok | ok | - |
+| pyfmi_csv_source_sink / baseline | ok | ok | - | - |
+| scenario / baseline | ok | ok | - | - |
+| signal_parameter_inline_with_mapping / baseline | ok | ok | - | - |
+| signal_nested_pass_through / baseline | ok | ok | - | - |
+| signal_nested_external_bindings / baseline | ok | ok | - | - |
+| variation_source_swap / step | ok | ok | ok | - |
+| variation_source_swap / sine | ok | ok | ok | - |
+| variation_attribute_set / nominal_k3 | ok | ok | ok | - |
+| variation_attribute_set / boosted_k9 | ok | ok | ok | - |
+| variation_conditional_requires / step_single | ok | ok | ok | - |
+| variation_conditional_requires / step_two | ok | ok | ok | - |
+| variation_conditional_requires / sine_single | ok | ok | ok | - |
+| variation_conditional_excludes / step_baseline | ok | ok | ok | - |
+| variation_conditional_excludes / step_high | ok | ok | ok | - |
+| variation_conditional_excludes / sine_baseline | ok | ok | ok | - |
+| GainOffset / baseline | ok | - | ok | - |
+
+## Gate verdicts
+
+| Model / case | Engine pairs | Reference baselines |
+|---|---|---|
+| BouncingBall / baseline | ssp4sim~omsimulator=fail | ssp4sim~reference-cs=pass, ssp4sim~reference-me=not_evaluated, omsimulator~reference-cs=fail, omsimulator~reference-me=not_evaluated |
+| Dahlquist / baseline | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | ssp4sim~reference-cs=pass, ssp4sim~reference-me=not_evaluated, omsimulator~reference-cs=pass, omsimulator~reference-me=not_evaluated, fmpy~reference-cs=pass, fmpy~reference-me=not_evaluated |
+| ravs_v1 / baseline | - | - |
+| ravs_v2 / baseline | - | - |
+| Resource / baseline | ssp4sim~omsimulator=invalid | - |
+| signal_delay_detector / baseline | ssp4sim~omsimulator=fail | - |
+| signal_algebraic_loop / baseline | ssp4sim~omsimulator=pass | - |
+| signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator=fail | - |
+| signal_fanout_gain / baseline | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | - |
+| signal_sine_gain_add / baseline | ssp4sim~omsimulator=pass | - |
+| signal_step_add / baseline | ssp4sim~omsimulator=pass | - |
+| signal_step_gain / baseline | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | - |
+| signal_init_chain_guard / baseline | - | - |
+| signal_init_loop / baseline | ssp4sim~omsimulator=fail | - |
+| signal_init_loop_guard / baseline | - | - |
+| signal_step_product / baseline | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | - |
+| signal_init_chain / baseline | ssp4sim~omsimulator=fail | - |
+| Stair / baseline | ssp4sim~omsimulator=pass | - |
+| VanDerPol / baseline | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | ssp4sim~reference-cs=pass, ssp4sim~reference-me=not_evaluated, omsimulator~reference-cs=pass, omsimulator~reference-me=not_evaluated, fmpy~reference-cs=pass, fmpy~reference-me=not_evaluated |
+| VanDerPol / fast | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | - |
+| VanDerPol / slow | ssp4sim~omsimulator=pass, ssp4sim~fmpy=pass, omsimulator~fmpy=pass | - |
+| dcmotor / baseline | ssp4sim~omsimulator=fail | - |
+| pyfmi_csv_source_sink / baseline | - | - |
+| scenario / baseline | - | - |
+| signal_parameter_inline_with_mapping / baseline | - | - |
+| signal_nested_pass_through / baseline | - | - |
+| signal_nested_external_bindings / baseline | - | - |
+| variation_source_swap / step | ssp4sim~omsimulator=pass | - |
+| variation_source_swap / sine | ssp4sim~omsimulator=pass | - |
+| variation_attribute_set / nominal_k3 | ssp4sim~omsimulator=pass | - |
+| variation_attribute_set / boosted_k9 | ssp4sim~omsimulator=pass | - |
+| variation_conditional_requires / step_single | ssp4sim~omsimulator=pass | - |
+| variation_conditional_requires / step_two | ssp4sim~omsimulator=pass | - |
+| variation_conditional_requires / sine_single | ssp4sim~omsimulator=pass | - |
+| variation_conditional_excludes / step_baseline | ssp4sim~omsimulator=pass | - |
+| variation_conditional_excludes / step_high | ssp4sim~omsimulator=pass | - |
+| variation_conditional_excludes / sine_baseline | ssp4sim~omsimulator=pass | - |
+| GainOffset / baseline | - | omsimulator~reference-cs=pass |
+
+- 30 models, 38 registered cases
+- builds: 38/38 ok
+- simulations: 71 ok, 0 failed, 5 missing
+- result CSVs: 6/71 present
+- gates: 35 pass, 6 fail, 1 invalid, 0 not-evaluated, 0 missing
+- references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
+- Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

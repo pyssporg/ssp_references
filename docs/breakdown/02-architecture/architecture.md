@@ -10,16 +10,15 @@ pb_exempt: true
 
 # System Architecture
 
-This document describes the stable guarantees, component boundaries, and
-interface contracts of the `ssp_references` repository. It sits at the
-**System Architecture** layer in the documentation chain, between
-the intent leaf `INFO-001` (Intent and Product Commitments) and any future
-Technical Decisions records.
+This document is the architecture contract for `ssp_references`: the stable
+guarantees, component boundaries, and interface contracts of the Build →
+Simulate → Compare pipeline. It sits at the **System Architecture** layer in
+the documentation chain, between the intent leaf `INFO-001` (Intent and
+Product Commitments) and any future Technical Decisions records.
 
 The canonical artifact-level contract for the pipeline and external tools is
-`INFO-003`. This document describes
-the full architecture; that file is the single reference for what each
-boundary reads and writes.
+`INFO-003`. This document describes the full architecture; that file is the
+single reference for what each boundary reads and writes.
 
 ## Library Boundary Rule
 
@@ -231,15 +230,29 @@ as internal components.
 ## 3. Key Architectural Boundaries
 
 Each script entry point in `scripts/` has a single clear responsibility.
-The following table states what each entry point owns and what it is explicitly
+The following list states what each entry point owns and what it is explicitly
 forbidden from doing.
 
-| Entry Point | Owns | Forbidden From |
-|---|---|---|
-| `build_models.py` | Model discovery and dispatch to per-model `build.py` in two phases (FMU, then SSP); FMU builds generate FMI artifacts and package the archive, SSP builds export `SspModel` SSPs and generate analysis artifacts | Running simulations, writing to `artifacts/simulation/` or `artifacts/comparisons/`, modifying the simulation registry |
-| `run_simulations.py` | Registry expansion, analysis setup, backend dispatch, result recording | Rebuilding SSPs, mutating exported model artifacts, running comparisons |
-| `run_comparisons.py` | Pairwise engine-to-engine comparison, reference comparison, verdict recording | Re-running simulations, modifying model sources, rebuilding SSPs |
-| `run_campaign.py` | Submitting build, analysis, simulate, and compare nodes through `sequence_extensions` | Implementing domain logic; bypassing the stage entry points |
+- **`build_models.py`** — owns:
+  - Model discovery and dispatch to per-model `build.py` in two phases (FMU,
+    then SSP). FMU builds generate FMI artifacts and package the archive; SSP
+    builds export `SspModel` SSPs and generate analysis artifacts.
+  - Forbidden from running simulations, writing to `artifacts/simulation/` or
+    `artifacts/comparisons/`, and modifying the simulation registry.
+- **`run_simulations.py`** — owns:
+  - Registry expansion, analysis setup, backend dispatch, result recording.
+  - Forbidden from rebuilding SSPs, mutating exported model artifacts, and
+    running comparisons.
+- **`run_comparisons.py`** — owns:
+  - Pairwise engine-to-engine comparison, reference comparison, verdict
+    recording.
+  - Forbidden from re-running simulations, modifying model sources, and
+    rebuilding SSPs.
+- **`run_campaign.py`** — owns:
+  - Submitting build, analysis, simulate, and compare nodes through
+    `sequence_extensions`.
+  - Forbidden from implementing domain logic and bypassing the stage entry
+    points.
 
 These boundaries ensure that each stage can be invoked, debugged, and tested
 independently. A build script failure does not corrupt simulation results; a

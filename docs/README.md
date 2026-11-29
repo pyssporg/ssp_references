@@ -24,6 +24,9 @@ Each row names the authoritative page for that job.
 | know what the test suite proves | [`../tests/README.md`](../tests/README.md) and [`breakdown/04-verification/README.md`](breakdown/04-verification/README.md) |
 | run the minimal end-to-end example | [`../examples/simple_chain/README.md`](../examples/simple_chain/README.md) |
 | author or modify a fixture | [`breakdown/03-implementation/FIXTURE-template.md`](breakdown/03-implementation/FIXTURE-template.md) and [`../AGENTS.md`](../AGENTS.md) |
+| add and register a model end to end | [`reference/add-a-model.md`](reference/add-a-model.md) |
+| find the simulation registry and its schema | [`../artifacts/simulation_registry.json`](../artifacts/simulation_registry.json) and [`breakdown/02-architecture/architecture.md#simulation_registryjson`](breakdown/02-architecture/architecture.md#simulation_registryjson) |
+| see what changed recently | [`../CHANGELOG.md`](../CHANGELOG.md) |
 
 ## Where files live
 

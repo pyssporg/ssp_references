@@ -38,7 +38,7 @@ Result comparison should use a small set of trusted oracles:
 
 - Reference trajectories stored with the SSP fixtures under
   `models/ssp/<model>/references/*.csv` (`BouncingBall`, `Dahlquist`,
-  `GainOffset`, `VanDerPol`).
+  `GainOffset`, `Stair`, `VanDerPol`).
 - A trusted external engine such as OMSimulator.
 - Previously accepted engine results for regression detection.
 

@@ -541,6 +541,56 @@ def _print_table(
         print(f"not registered: {', '.join(unregistered)}")
 
 
+def _verdict_rows(
+    model_statuses: tuple[ModelStatus, ...],
+) -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
+    """Gate tables as one row per comparison, so every verdict fits a column.
+
+    The wide two-column form put every engine pair and every reference verdict
+    in one cell, which produced 285-character rows. One row per comparison
+    keeps a verdict readable at 80 columns and loses no pair.
+    """
+    engine_rows: list[tuple[str, str, str]] = []
+    reference_rows: list[tuple[str, str, str]] = []
+    for model in model_statuses:
+        for case in model.cases:
+            label = f"{model.name} / {case.name}"
+            pairs = [
+                comparison
+                for backend in case.backends
+                for comparison in backend.engine_comparisons
+            ]
+            if pairs:
+                engine_rows.extend(
+                    (
+                        label,
+                        f"{comparison.reference}~{comparison.candidate}",
+                        comparison.status or "missing",
+                    )
+                    for comparison in pairs
+                )
+            else:
+                engine_rows.append((label, "-", "-"))
+
+            references = [
+                comparison
+                for backend in case.backends
+                for comparison in backend.reference_comparisons
+            ]
+            if references:
+                reference_rows.extend(
+                    (
+                        label,
+                        f"{comparison.backend}~{comparison.label}",
+                        comparison.status or "missing",
+                    )
+                    for comparison in references
+                )
+            elif case.references:
+                reference_rows.append((label, "-", "-"))
+    return engine_rows, reference_rows
+
+
 def _markdown_cell(value: str) -> str:
     return value.replace("|", "\\|")
 
@@ -572,7 +622,7 @@ def _print_markdown(
         "snapshot, not a certification. `ok` is a recorded completed run, `failed` a",
         "recorded error, `missing` an absent artifact, and `-` means the engine is not",
         "registered for that case. A run can be `ok` on two engines and still",
-        "disagree: engine-to-engine agreement is the gate table below. Gate verdicts",
+        "disagree: engine-to-engine agreement is the gate tables below. Gate verdicts",
         "are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks",
         "for the model.",
         "",
@@ -589,13 +639,25 @@ def _print_markdown(
         )
     )
     lines.extend(["", "## Gate verdicts", ""])
+    engine_rows, reference_rows = _verdict_rows(model_statuses)
+    lines.extend(
+        [
+            "Engine-pair verdicts; `-` marks a case with no engine pair to compare.",
+            "",
+        ]
+    )
+    lines.extend(_markdown_table(["Model / case", "Pair", "Verdict"], engine_rows))
+    lines.extend(
+        [
+            "",
+            "Reference-baseline verdicts; `-` marks a registered reference whose",
+            "backend did not run. Cases without a registered reference have no row.",
+            "",
+        ]
+    )
     lines.extend(
         _markdown_table(
-            ["Model / case", "Engine pairs", "Reference baselines"],
-            [
-                [label, gates or "-", references or "-"]
-                for label, _, _, gates, references in rows
-            ],
+            ["Model / case", "Backend~reference", "Verdict"], reference_rows
         )
     )
     lines.append("")

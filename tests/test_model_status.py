@@ -7,11 +7,12 @@ engine runs and no pyssp import is involved.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
-from model_status import main
+from model_status import _load_registry, main
 from utils.config import REPO_ROOT
 
 
@@ -289,10 +290,99 @@ def test_markdown_report_has_rows_and_gates(tmp_path, capsys) -> None:
     assert "python3 scripts/model_status.py --markdown > models/STATUS.md" in markdown
     assert "| Model / case | Build | ssp4sim | omsimulator |" in markdown
     assert "| Good / baseline | ok | ok | ok |" in markdown
-    assert "| Good / baseline | ssp4sim~omsimulator=pass |" in markdown
-    assert "ssp4sim~reference=not_evaluated" in markdown
+    assert "| Good / baseline | ssp4sim~omsimulator | pass |" in markdown
+    assert "| Good / baseline | ssp4sim~reference | not_evaluated |" in markdown
     assert "| Unbuilt / baseline | missing | missing | - |" in markdown
+    assert "| Unbuilt / baseline | - | - |" in markdown
     assert "- Not registered: ghost" in markdown
+
+
+# The catalog and the registry are two views of the same model set; the
+# README table is hand-written, so this pins it to artifacts/simulation_registry.json.
+BACKENDS = {"ssp4sim": "ssp4sim", "omsimulator": "OMSimulator", "fmpy": "FMPy"}
+BACKEND_ORDER = ("ssp4sim", "omsimulator", "fmpy")
+FIXTURE_TIERS = {"Smoke", "Behavioral", "Regression", "Build-level"}
+
+
+def _readme_text() -> str:
+    return (REPO_ROOT / "models" / "README.md").read_text(encoding="utf-8")
+
+
+def _section(text: str, start: str, end: str) -> str:
+    return text.split(start, 1)[1].split(end, 1)[0]
+
+
+def _table_rows(section: str) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for line in section.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if not cells or cells[0] == "Model" or set(cells[0]) <= {"-", ":"}:
+            continue
+        rows.append(cells)
+    return rows
+
+
+def test_catalog_rows_match_the_registry() -> None:
+    catalog = _section(_readme_text(), "## SSP Fixtures", "## FMU Building Blocks")
+    rows: dict[str, tuple[str, str]] = {}
+    for cells in _table_rows(catalog):
+        assert len(cells) == 3, cells
+        name, backends, tier = cells
+        assert name not in rows, f"duplicate catalog row: {name}"
+        rows[name] = (backends, tier)
+
+    registry = _load_registry(REPO_ROOT / "artifacts" / "simulation_registry.json")
+    expected: dict[str, str] = {}
+    for model in registry:
+        present = {
+            backend for case in model.cases for backend in case.backends
+        }
+        expected[model.name] = ", ".join(
+            BACKENDS[backend] for backend in BACKEND_ORDER if backend in present
+        )
+    for path in sorted((REPO_ROOT / "models" / "ssp").iterdir()):
+        if path.is_dir() and path.name != "__pycache__" and path.name not in expected:
+            expected[path.name] = "Not registered"
+
+    assert set(rows) == set(expected)
+    for name, backends in expected.items():
+        assert rows[name][0] == backends, name
+        assert rows[name][1] in FIXTURE_TIERS, name
+
+
+def test_fmu_table_lists_every_block() -> None:
+    section = _section(
+        _readme_text(), "## FMU Building Blocks", "## Fixture Tiers"
+    )
+    names = [
+        match.group(1)
+        for match in re.finditer(r"^\|\s*\[([^\]]+)\]", section, re.MULTILINE)
+    ]
+    expected = sorted(
+        path.name
+        for path in (REPO_ROOT / "models" / "fmu").iterdir()
+        if path.is_dir() and path.name != "__pycache__"
+    )
+    assert sorted(names) == expected
+
+
+def test_readme_relative_links_resolve() -> None:
+    base = REPO_ROOT / "models"
+    for target in re.findall(r"\]\(([^)\s]+)\)", _readme_text()):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        path = base / target.split("#", 1)[0]
+        assert path.exists(), target
+
+
+def test_status_tables_fit_eighty_columns() -> None:
+    status_path = REPO_ROOT / "models" / "STATUS.md"
+    for line in status_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("|"):
+            assert len(line) <= 80, line
 
 
 def test_committed_markdown_is_current(capsys) -> None:

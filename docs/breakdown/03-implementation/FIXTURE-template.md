@@ -74,7 +74,7 @@ Required for SysML-authored fixtures with analyses.
 <!--
 Required. How this fixture supports the test strategy:
 - Fixture class (simple reference, deterministic propagation, composite).
-- Which test level it targets (smoke, behavioral, regression).
+- Which fixture tier it targets (smoke, behavioral, regression); these tiers are not the pytest levels.
 - Specific risks or behaviors this fixture is designed to expose.
 
 Keep this to 2-5 bullet points or a short paragraph.

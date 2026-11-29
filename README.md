@@ -23,8 +23,9 @@ Start here:
 
 ## Quick start
 
-Prerequisites: Python 3.11+, Linux `x86_64`, and an OMSimulator install for the
-`OMSimulator` backend. Commands below run from this repository's root.
+Prerequisites: Python 3.11+ and Linux `x86_64`; `OMSimulator` and `FMPy` are
+optional backends (see [Environment](#environment)). Commands below run from
+this repository's root.
 
 Clone, create one virtual environment, and install the release-wheel stack:
 
@@ -56,7 +57,7 @@ Start at the [model catalog](models/README.md), then check observed state in the
 generated [`models/STATUS.md`](models/STATUS.md).
 
 A catalog row gives the model's purpose, the engines it is registered for, its
-test level, and a link to its `FIXTURE.md`. The `Backends` column is registration
+fixture tier, and a link to its `FIXTURE.md`. The `Backends` column is registration
 intent; STATUS is what the last recorded artifacts show. `FIXTURE.md` is the
 contract: provenance, architecture, analyses, expected behavior, and the failures
 the fixture targets.
@@ -182,7 +183,7 @@ which runs from the workspace root.
 ```text
 .
 ├── models/
-│   ├── README.md               # catalog: purpose, backends, test level, FIXTURE.md
+│   ├── README.md               # catalog: purpose, backends, fixture tier, FIXTURE.md
 │   ├── STATUS.md               # generated build/run/gate snapshot
 │   ├── fmu/                    # FMU building blocks, 15 directories
 │   │   ├── BouncingBall/       # prepared FMUs: fmu/ only
@@ -244,6 +245,9 @@ either requirements file, so install it in the venv separately.
 | Read metrics and gates | [docs/breakdown/05-operation/results-interpretation.md](docs/breakdown/05-operation/results-interpretation.md) |
 | Architecture | [docs/breakdown/02-architecture/README.md](docs/breakdown/02-architecture/README.md) |
 | Build and runtime workflow | [docs/breakdown/03-implementation/workflow.md](docs/breakdown/03-implementation/workflow.md) |
+| Add a model | [docs/reference/add-a-model.md](docs/reference/add-a-model.md) |
+| Simulation registry and schema | [artifacts/simulation_registry.json](artifacts/simulation_registry.json) and [runtime contract](docs/breakdown/02-architecture/architecture.md#simulation_registryjson) |
+| What changed recently | [CHANGELOG.md](CHANGELOG.md) |
 | Verification | [tests/README.md](tests/README.md) and [docs/breakdown/04-verification/README.md](docs/breakdown/04-verification/README.md) |
 | Minimal example | [examples/simple_chain/README.md](examples/simple_chain/README.md) (command runs from the workspace root) |
 | Agent and contributor rules | [AGENTS.md](AGENTS.md) |

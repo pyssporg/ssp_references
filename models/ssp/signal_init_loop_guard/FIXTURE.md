@@ -125,19 +125,22 @@ Verified against the built SSP (`artifacts/simulation/signal_init_loop_guard/bas
   `fmi2ExitInitializationMode` `div.u` holds its default 0.0, the FMU
   rejects initialization, and the engine aborts: the log reports
   `[exit_init] exit_initialization_mode failed for div`; the process
-  terminates (exit code 1) and produces an empty result (0 data rows).
-  The execution kernel is `JacobiParallelTBB` (Jacobi-style).
+  terminates (exit code 1) and records an aborted manifest (`status: aborted`,
+  `expected: true`, with that error line); no `result.csv` is written. The
+  execution kernel is `JacobiParallelTBB` (Jacobi-style).
 - **omsimulator**: detects the loop (`Alg. loop (size 2/4)
   model.root.gain, model.root.div`) and iterates during initialization,
   but evaluates outputs at start values first (Jacobi-style): the FMU's
   runtime fires `LOG_ASSERT | division by zero at time 0, (a=100) /
   (b=0), where divisor b expression is: u`, `fmi2GetReal` is terminated
-  by an assertion, and initialization fails with `Status.error`. No
-  result is produced.
+  by an assertion, and initialization fails with `Status.error`. The run
+  records an aborted manifest (`status: aborted`, `expected: true`, with that
+  error line); no `result.csv` is written.
 
-Neither backend produces a result, so the case has no cross-engine
-comparison — the recorded evidence is the two abort modes. The crash
-points differ and are diagnostic: ssp4sim fails at
+Both backends are declared expected aborts, so their cells read `abort`; with
+no completed run the comparison stage skips the case, and the recorded evidence
+is the two abort manifests and their error lines. The crash points differ and
+are diagnostic: ssp4sim fails at
 `exitInitializationMode` (independent per-FMU initialization);
 omsimulator fails during its initialization-loop output evaluation
 (before any input was set).

@@ -119,6 +119,66 @@ def _synthetic_repo(root: Path, *, gate_status: str = "pass") -> Path:
     return registry
 
 
+def _guard_model(
+    *,
+    backends: tuple[str, ...] = ("ssp4sim",),
+    expected_aborts: tuple[str, ...] | None = ("ssp4sim",),
+) -> dict:
+    case: dict = {
+        "name": "baseline",
+        "analysis": "baseline",
+        "backends": list(backends),
+    }
+    if expected_aborts is not None:
+        case["expected_aborts"] = list(expected_aborts)
+    return {
+        "name": "Guard",
+        "build": "model",
+        "compare_signals": ["y"],
+        "cases": [case],
+    }
+
+
+def _build_guard(
+    root: Path,
+    *,
+    status: str = "aborted",
+    expected: bool = True,
+    backends: tuple[str, ...] = ("ssp4sim",),
+) -> None:
+    ssp_root = root / "artifacts" / "models" / "Guard" / "baseline" / "model"
+    _write_file(ssp_root / "SystemStructure.ssd")
+    _write_json(
+        root / "artifacts" / "analyses" / "Guard" / "baseline" / "analysis.json",
+        {"analysis": "baseline"},
+    )
+    simulation_root = root / "artifacts" / "simulation" / "Guard" / "baseline"
+    _write_json(simulation_root / "setup.json", {"backends": list(backends)})
+    _write_json(
+        simulation_root / "ssp4sim" / "simulation.json",
+        {
+            "status": status,
+            "expected": expected,
+            "error": "engine aborted" if status == "aborted" else None,
+            "runtime_s": None,
+            "result": "result.csv",
+        },
+    )
+    for backend in backends:
+        if backend == "ssp4sim":
+            continue
+        _write_file(simulation_root / backend / "result.csv")
+        _write_json(
+            simulation_root / backend / "simulation.json",
+            {
+                "status": "completed",
+                "error": None,
+                "runtime_s": 0.5,
+                "result": "result.csv",
+            },
+        )
+
+
 def test_states_summary_and_require_complete(tmp_path, capsys) -> None:
     registry = _synthetic_repo(tmp_path)
 
@@ -193,7 +253,7 @@ def test_states_summary_and_require_complete(tmp_path, capsys) -> None:
     assert summary["models"] == 2
     assert summary["registered_cases"] == 2
     assert summary["builds"] == {"ok": 1, "total": 2}
-    assert summary["simulations"] == {"ok": 2, "failed": 0, "missing": 1}
+    assert summary["simulations"] == {"ok": 2, "abort": 0, "failed": 0, "missing": 1}
     assert summary["result_csvs"] == {"present": 2, "total": 2}
     assert summary["gates"] == {
         "pass": 1,
@@ -243,7 +303,7 @@ def test_model_filter_limits_selected_models(tmp_path, capsys) -> None:
     assert [model["name"] for model in payload["models"]] == ["Good"]
     assert payload["summary"]["models"] == 1
     assert payload["summary"]["registered_cases"] == 1
-    assert payload["summary"]["simulations"] == {"ok": 2, "failed": 0, "missing": 0}
+    assert payload["summary"]["simulations"] == {"ok": 2, "abort": 0, "failed": 0, "missing": 0}
     assert payload["summary"]["result_csvs"] == {"present": 2, "total": 2}
     assert payload["unregistered_models"] == ["ghost"]
 
@@ -267,8 +327,98 @@ def test_completed_manifest_without_result_csv_is_ok(tmp_path, capsys) -> None:
         False,
         False,
     ]
-    assert payload["summary"]["simulations"] == {"ok": 2, "failed": 0, "missing": 0}
+    assert payload["summary"]["simulations"] == {"ok": 2, "abort": 0, "failed": 0, "missing": 0}
     assert payload["summary"]["result_csvs"] == {"present": 0, "total": 2}
+
+
+def test_matched_abort_classifies_as_abort(tmp_path, capsys) -> None:
+    _build_guard(tmp_path)
+    registry = _write_registry(tmp_path, [_guard_model()])
+
+    assert main(["--registry", str(registry), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    simulation = payload["models"][0]["cases"][0]["backends"][0]["simulation"]
+    assert simulation["state"] == "abort"
+    assert simulation["status"] == "aborted"
+    assert simulation["error"] == "engine aborted"
+    assert payload["summary"]["simulations"] == {
+        "ok": 0,
+        "abort": 1,
+        "failed": 0,
+        "missing": 0,
+    }
+
+    assert main(["--registry", str(registry), "--require-complete"]) == 0
+    capsys.readouterr()
+
+    assert main(["--registry", str(registry), "--compatibility"]) == 0
+    block = capsys.readouterr().out
+    assert (
+        "| Engine | Models | Cases | Ok | Missing | Abort | Ref ok | "
+        "Ref fail | Ref N/E |"
+    ) in block
+    assert "| ssp4sim | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |" in block
+    for line in block.splitlines():
+        if line.startswith("|"):
+            assert len(line) <= 80, line
+
+
+def test_matched_abort_with_completed_peer_is_complete(tmp_path, capsys) -> None:
+    backends = ("ssp4sim", "omsimulator")
+    _build_guard(tmp_path, backends=backends)
+    registry = _write_registry(
+        tmp_path, [_guard_model(backends=backends)]
+    )
+
+    assert main(["--registry", str(registry), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    states = [
+        backend["simulation"]["state"]
+        for backend in payload["models"][0]["cases"][0]["backends"]
+    ]
+    assert states == ["abort", "ok"]
+
+    assert main(["--registry", str(registry), "--require-complete"]) == 0
+    capsys.readouterr()
+
+    assert main(["--registry", str(registry), "--markdown"]) == 0
+    markdown = capsys.readouterr().out
+    assert "| Guard / baseline | ok | abort | ok |" in markdown
+    assert "| Guard / baseline | - | - |" in markdown
+
+
+def test_undeclared_abort_is_failed(tmp_path, capsys) -> None:
+    _build_guard(tmp_path)
+    registry = _write_registry(tmp_path, [_guard_model(expected_aborts=None)])
+
+    assert main(["--registry", str(registry), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    simulation = payload["models"][0]["cases"][0]["backends"][0]["simulation"]
+    assert simulation["state"] == "failed"
+    assert payload["summary"]["simulations"] == {
+        "ok": 0,
+        "abort": 0,
+        "failed": 1,
+        "missing": 0,
+    }
+    assert main(["--registry", str(registry), "--require-complete"]) == 1
+
+
+def test_declared_expected_backend_that_completes_is_failed(tmp_path, capsys) -> None:
+    _build_guard(tmp_path, status="completed", expected=False)
+    registry = _write_registry(tmp_path, [_guard_model()])
+
+    assert main(["--registry", str(registry), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    simulation = payload["models"][0]["cases"][0]["backends"][0]["simulation"]
+    assert simulation["state"] == "failed"
+    assert payload["summary"]["simulations"] == {
+        "ok": 0,
+        "abort": 0,
+        "failed": 1,
+        "missing": 0,
+    }
+    assert main(["--registry", str(registry), "--require-complete"]) == 1
 
 
 def test_unmatched_filters_raise_value_error(tmp_path) -> None:

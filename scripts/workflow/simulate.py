@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from pyssp_simulate import (
+    BackendNotAvailableError,
     SimulationResult,
     SimulationSpec,
     simulate,
@@ -24,6 +25,10 @@ OMS_OPTIONS = (
     "--inputExtrapolation=true",
     "--addParametersToCSV=true",
 )
+
+#: Engine scratch files ssp4sim leaves beside a run; the backend removes them
+#: after a successful simulation, so an aborted run must not keep them either.
+TRANSIENT_RUN_FILES = ("graph_output.dot", "model_graph.dot", "tree_output.txt")
 
 #: Engines that reject a simulation request without an explicit tolerance.
 #: ssp4sim refuses a configuration lacking ``simulation.tolerance``; it has no
@@ -94,6 +99,7 @@ class SimulationRun:
     error: str | None = None
     artifacts: tuple[Path, ...] = field(default_factory=tuple)
     tolerance: float | None = None
+    expected: bool = False
 
     @property
     def manifest_path(self) -> Path:
@@ -115,6 +121,8 @@ class SimulationRun:
         }
         if self.tolerance is not None:
             data["tolerance"] = self.tolerance
+        if self.expected:
+            data["expected"] = True
         return data
 
     def write_manifest(self) -> Path:
@@ -134,6 +142,7 @@ class SimulationRun:
             error=data.get("error"),
             artifacts=artifacts,
             tolerance=data.get("tolerance"),
+            expected=bool(data.get("expected", False)),
         )
 
 
@@ -155,16 +164,43 @@ def _simulation_spec(request: SimulationRequest, ssp: Path) -> SimulationSpec:
     )
 
 
-def simulate_backend(request: SimulationRequest) -> SimulationRun:
+def simulate_backend(
+    request: SimulationRequest, *, expected_abort: bool = False
+) -> SimulationRun:
     """Run one backend against the built SSP.
 
     The analysis scenario is packaged into the SSP at build time, so the built
     artifact is the complete engine input; parameters are applied from the
-    system definition only.
+    system definition only. A backend the registry declares as expected to
+    abort still records a manifest, so the abort is visible evidence rather
+    than an absent run; no result CSV is kept.
     """
     reset_dir(request.run_dir)
     spec = _simulation_spec(request, request.setup.ssp_root)
-    result: SimulationResult = simulate(spec, backend=request.backend)
+    try:
+        result: SimulationResult = simulate(spec, backend=request.backend)
+    except BackendNotAvailableError:
+        raise
+    except Exception as error:
+        if not expected_abort:
+            raise
+        request.result_path.unlink(missing_ok=True)
+        for name in TRANSIENT_RUN_FILES:
+            (request.run_dir / name).unlink(missing_ok=True)
+        message = str(error).strip()
+        error_line = (
+            message.splitlines()[0].strip() if message else error.__class__.__name__
+        )
+        run = SimulationRun(
+            request=request,
+            result_path=request.result_path,
+            status="aborted",
+            error=error_line,
+            expected=True,
+            tolerance=spec.tolerance,
+        )
+        run.write_manifest()
+        return run
 
     artifacts = tuple(path for path in result.artifacts if path.is_file())
     run = SimulationRun(

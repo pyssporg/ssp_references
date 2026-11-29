@@ -1,0 +1,15 @@
+{
+  "artifacts": [],
+  "error": "ssp4sim failed with exit code 1:",
+  "expected": true,
+  "request": {
+    "backend": "ssp4sim",
+    "case": "baseline",
+    "model": "signal_init_loop_guard",
+    "setup_manifest": "../setup.json"
+  },
+  "result": "result.csv",
+  "runtime_s": null,
+  "status": "aborted",
+  "tolerance": 0.0001
+}

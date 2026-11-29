@@ -17,29 +17,39 @@ corpus on a given engine.
 <!-- BEGIN GENERATED ENGINE COMPATIBILITY
      (regenerate: python3 scripts/model_status.py --compatibility) -->
 
-| Engine | Models | Cases | Ok | Missing | Ref pass | Ref fail | Ref N/E |
-|---|---|---|---|---|---|---|---|
-| ssp4sim | 28 | 36 | 33 | 3 | 3 | 0 | 3 |
-| omsimulator | 25 | 33 | 31 | 2 | 3 | 1 | 3 |
-| fmpy | 5 | 7 | 7 | 0 | 2 | 0 | 2 |
+| Engine | Models | Cases | Ok | Missing | Abort | Ref ok | Ref fail | Ref N/E |
+|---|---|---|---|---|---|---|---|---|
+| ssp4sim | 28 | 36 | 34 | 0 | 2 | 3 | 0 | 3 |
+| omsimulator | 25 | 33 | 32 | 0 | 1 | 3 | 1 | 3 |
+| fmpy | 5 | 7 | 7 | 0 | 0 | 2 | 0 | 2 |
 
 Engine-to-engine agreement, only where a comparison was recorded
 (reference ~ candidate):
 
 | Pair | Pass | Fail | Invalid |
 |---|---|---|---|
-| ssp4sim ~ omsimulator | 21 | 6 | 1 |
+| ssp4sim ~ omsimulator | 21 | 6 | 2 |
 | ssp4sim ~ fmpy | 7 | 0 | 0 |
 | omsimulator ~ fmpy | 7 | 0 | 0 |
 
 <!-- END GENERATED ENGINE COMPATIBILITY -->
 
-`Ok` counts simulations with a completed manifest; `Missing` counts
-registered cases with no artifact yet. `Ref pass`/`Ref fail` count comparisons
-against the fixture's reference baselines; `Ref not eval` counts diagnostic
-baselines that are recorded but not gated. A run being `ok` does not mean two
-engines agree — the second table counts that, and a `fail` there is evidence to
-read against the fixture, not a broken engine claim.
+`Ok` counts simulations with a completed manifest; `Abort` counts a declared
+expected abort recorded as evidence; `Missing` counts registered cases with no
+artifact yet, and is zero here — every cell is executed, a declared abort, or
+not registered. In the per-model table, `-` means the engine is not registered
+for that case. `Ref ok` and `Ref fail` count comparisons against the fixture's
+reference baselines; `Ref N/E` counts diagnostic baselines that are recorded but
+not gated. A run being `ok` does not mean two engines agree — the second table
+counts that.
+
+A pair `Fail` means a judged signal or invariant missed its criterion. An
+`Invalid` pair means the gate could not judge it — for example a degenerate
+reference range leaves no variation to measure. `Invalid` is not a `fail`, and
+both are evidence to read against the fixture, not a broken engine claim. The
+latest runs behind this snapshot used pyssp4sim 0.3.6 and OMSimulator 3.0.0;
+the run manifests do not record engine versions, so a cell cannot be traced to
+an engine build from the artifact alone.
 
 Per-model detail, including every verdict and the responsible fixture, is in
 [`models/STATUS.md`](models/STATUS.md).

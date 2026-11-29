@@ -76,11 +76,20 @@ def main() -> int:
                 f"Backends {missing_backends} are not listed in {layout.setup_manifest_path}"
             )
 
-        runs = tuple(
-            SimulationRun.from_manifest(layout.simulation_manifest_path(backend))
-            for backend in selected_backends
-            if layout.simulation_manifest_path(backend).is_file()
-        )
+        runs = []
+        for backend in selected_backends:
+            manifest_path = layout.simulation_manifest_path(backend)
+            if not manifest_path.is_file():
+                continue
+            run = SimulationRun.from_manifest(manifest_path)
+            if run.status != "completed":
+                print(
+                    f"Skipping {run.status} simulation for "
+                    f"{spec.model_name}/{spec.case_name}: {backend}"
+                )
+                continue
+            runs.append(run)
+        runs = tuple(runs)
         missing_runs = [
             backend
             for backend in selected_backends

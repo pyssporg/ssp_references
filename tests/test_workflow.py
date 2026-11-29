@@ -209,6 +209,31 @@ def test_registry_roundtrip_supports_multiple_models_and_cases() -> None:
     assert loaded == registry
 
 
+def test_registry_roundtrip_supports_expected_aborts() -> None:
+    case = RegistryCase(
+        name="baseline",
+        backends=("ssp4sim", "omsimulator"),
+        expected_aborts=("ssp4sim",),
+    )
+
+    assert RegistryCase.from_dict(case.to_dict()) == case
+    assert case.to_dict()["expected_aborts"] == ["ssp4sim"]
+    assert "expected_aborts" not in RegistryCase(
+        name="baseline", backends=("ssp4sim",)
+    ).to_dict()
+
+
+def test_registry_rejects_expected_abort_that_is_not_a_backend() -> None:
+    with pytest.raises(ValueError, match="expected_aborts.*omsimulator"):
+        RegistryCase.from_dict(
+            {
+                "name": "baseline",
+                "backends": ["ssp4sim"],
+                "expected_aborts": ["omsimulator"],
+            }
+        )
+
+
 def test_registry_roundtrip_supports_model_build_and_analysis() -> None:
     registry = SimulationRegistry(
         models=(

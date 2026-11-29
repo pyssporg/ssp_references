@@ -35,6 +35,7 @@ class RegistryCase:
     backends: tuple[str, ...]
     analysis: str | None = None
     references: tuple[RegistryReference, ...] = ()
+    expected_aborts: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -134,6 +135,10 @@ def _load_registry(path: Path) -> tuple[RegistryModel, ...]:
             backends = tuple(
                 str(backend).lower() for backend in raw_case.get("backends", [])
             )
+            expected_aborts = tuple(
+                str(backend).lower()
+                for backend in raw_case.get("expected_aborts", [])
+            )
             references = tuple(
                 RegistryReference(
                     label=str(reference["label"]),
@@ -151,6 +156,7 @@ def _load_registry(path: Path) -> tuple[RegistryModel, ...]:
                         else None
                     ),
                     references=references,
+                    expected_aborts=expected_aborts,
                 )
             )
         models.append(
@@ -217,7 +223,9 @@ def _build_status(case: RegistryCase, layout: ArtifactLayout) -> BuildStatus:
     )
 
 
-def _simulation_status(layout: ArtifactLayout, backend: str) -> SimulationStatus:
+def _simulation_status(
+    layout: ArtifactLayout, backend: str, expected_aborts: tuple[str, ...]
+) -> SimulationStatus:
     manifest = layout.simulation_manifest_path(backend)
     result_path = layout.simulation_result_path(backend)
     if not manifest.is_file():
@@ -244,7 +252,13 @@ def _simulation_status(layout: ArtifactLayout, backend: str) -> SimulationStatus
         candidate = Path(str(recorded_result))
         result_path = candidate if candidate.is_absolute() else manifest.parent / candidate
 
-    state = "ok" if status == "completed" and not error else "failed"
+    declared_abort = backend in expected_aborts
+    if status == "aborted" and declared_abort:
+        state = "abort"
+    elif status == "completed" and not error and not declared_abort:
+        state = "ok"
+    else:
+        state = "failed"
     return SimulationStatus(
         state, status, runtime_s, result_path, result_path.is_file(), error
     )
@@ -284,12 +298,14 @@ def _case_status(
     layout = _layout(model, case, artifacts_root)
     ordered = _backend_order(case, layout)
     simulations = {
-        backend: _simulation_status(layout, backend) for backend in ordered
+        backend: _simulation_status(layout, backend, case.expected_aborts)
+        for backend in ordered
     }
     ran = tuple(
         backend
         for backend in ordered
         if layout.simulation_manifest_path(backend).is_file()
+        and simulations[backend].state != "abort"
     )
 
     engine_comparisons: list[EngineComparison] = []
@@ -355,7 +371,7 @@ def _summary(
     unregistered_models: tuple[str, ...],
 ) -> dict[str, object]:
     cases = [case for model in model_statuses for case in model.cases]
-    simulations = {"ok": 0, "failed": 0, "missing": 0}
+    simulations = {"ok": 0, "abort": 0, "failed": 0, "missing": 0}
     result_csvs = {"present": 0, "total": 0}
     gates = {"pass": 0, "fail": 0, "invalid": 0, "not_evaluated": 0, "missing": 0}
     references = dict.fromkeys(gates, 0)
@@ -409,7 +425,7 @@ def _is_complete(model_statuses: tuple[ModelStatus, ...]) -> bool:
             if case.build.state != "ok":
                 return False
             for backend in case.backends:
-                if backend.simulation.state != "ok":
+                if backend.simulation.state not in ("ok", "abort"):
                     return False
                 if any(
                     comparison.state == "missing"
@@ -518,8 +534,8 @@ def _print_table(
     print(f"builds: {builds['ok']}/{builds['total']} ok")
     simulations = summary["simulations"]
     print(
-        f"simulations: {simulations['ok']} ok, {simulations['failed']} failed, "
-        f"{simulations['missing']} missing"
+        f"simulations: {simulations['ok']} ok, {simulations['abort']} abort, "
+        f"{simulations['failed']} failed, {simulations['missing']} missing"
     )
     result_csvs = summary["result_csvs"]
     print(f"result CSVs: {result_csvs['present']}/{result_csvs['total']} present")
@@ -604,7 +620,7 @@ def _engine_key(name: str) -> tuple[int, str]:
 def _engine_rows(
     model_statuses: tuple[ModelStatus, ...],
 ) -> tuple[
-    list[tuple[str, int, int, int, int, int, int, int]],
+    list[tuple[str, int, int, int, int, int, int, int, int]],
     list[tuple[str, int, int, int]],
 ]:
     """Per-engine and per-pair totals, for the compatibility page.
@@ -624,6 +640,7 @@ def _engine_rows(
                         "models": set(),
                         "cases": 0,
                         "ok": 0,
+                        "abort": 0,
                         "failed": 0,
                         "missing": 0,
                         "refs": {},
@@ -632,7 +649,7 @@ def _engine_rows(
                 engine["models"].add(model.name)
                 engine["cases"] += 1
                 state = backend.simulation.state
-                if state in ("ok", "failed", "missing"):
+                if state in ("ok", "abort", "failed", "missing"):
                     engine[state] += 1
                 refs = engine["refs"]
                 for comparison in backend.reference_comparisons:
@@ -658,6 +675,7 @@ def _engine_rows(
                 engine["cases"],
                 engine["ok"],
                 engine["missing"],
+                engine["abort"],
                 refs.get("pass", 0),
                 refs.get("fail", 0),
                 refs.get("not_evaluated", 0),
@@ -692,7 +710,8 @@ def _print_compatibility(model_statuses: tuple[ModelStatus, ...]) -> None:
                 "Cases",
                 "Ok",
                 "Missing",
-                "Ref pass",
+                "Abort",
+                "Ref ok",
                 "Ref fail",
                 "Ref N/E",
             ],
@@ -740,8 +759,9 @@ def _print_markdown(
         "[documentation index](../docs/README.md).",
         "",
         "Observed from the last recorded artifacts under `artifacts/`; it is a",
-        "snapshot, not a certification. `ok` is a recorded completed run, `failed` a",
-        "recorded error, `missing` an absent artifact, and `-` means the engine is not",
+        "snapshot, not a certification. `ok` is a recorded completed run, `abort` a",
+        "declared expected abort, `failed` a recorded error, `missing` an absent",
+        "artifact, and `-` means the engine is not",
         "registered for that case. A run can be `ok` on two engines and still",
         "disagree: engine-to-engine agreement is the gate tables below. Gate verdicts",
         "are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks",
@@ -791,8 +811,8 @@ def _print_markdown(
     lines.append(f"- builds: {builds['ok']}/{builds['total']} ok")
     simulations = summary["simulations"]
     lines.append(
-        f"- simulations: {simulations['ok']} ok, {simulations['failed']} failed, "
-        f"{simulations['missing']} missing"
+        f"- simulations: {simulations['ok']} ok, {simulations['abort']} abort, "
+        f"{simulations['failed']} failed, {simulations['missing']} missing"
     )
     result_csvs = summary["result_csvs"]
     lines.append(
@@ -931,10 +951,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help=(
             "Exit 1 when a selected registered case is not built, a registered "
-            "backend has no successful simulation, or an expected comparison "
-            "manifest is missing. Recorded gate verdicts (pass, fail, invalid) "
-            "and diagnostic reference verdicts are evidence, not completion "
-            "failures. A result CSV is derived output and is not required."
+            "backend has no successful simulation or matched expected abort, or "
+            "an expected comparison manifest is missing. Recorded gate verdicts "
+            "(pass, fail, invalid) and diagnostic reference verdicts are "
+            "evidence, not completion failures. A result CSV is derived output "
+            "and is not required."
         ),
     )
     return parser.parse_args(argv)

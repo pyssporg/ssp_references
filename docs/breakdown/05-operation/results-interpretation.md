@@ -79,26 +79,33 @@ model and case without re-running anything. It reads only
 `python3` is enough. `--registry` defaults to that registry file in the
 repository regardless of the current directory, so the command runs from
 anywhere; `--json` prints the same data for tooling, and `--require-complete`
-exits nonzero when a build, run, or comparison artifact is missing. An unmatched
+exits nonzero when a build, run, or comparison artifact is missing; a matched
+`abort` counts as a recorded run, not a missing artifact. An unmatched
 `--model` or `--case` is an error, not an empty table.
 
 A row shows a `BUILD` column (`ok`, `incomplete`, `missing`), one column per
-backend (`ok`, `failed`, `missing`, or `-` when that engine is not registered
-for the case), an indented `gates:` line with
+backend (`ok`, `abort`, `failed`, `missing`, or `-` when that engine is not
+registered for the case), an indented `gates:` line with
 `<engineA>~<engineB>=<pass|fail|invalid|missing>` per engine pair, and an
 indented `refs:` line for each configured reference baseline. The footer counts
 builds, simulations, and gate verdicts, prints a separate
 `result CSVs: N/M present` line, and lists `models/ssp/*` fixtures that are not
 in the registry.
 
-`missing` is an absent artifact; `--require-complete` treats only missing build,
-run, or comparison artifacts as failure. A completed run stays `ok` when its
-`result.csv` is absent — result CSVs are git-ignored derived output in this
-checkout — so a missing CSV does not change run status, and
-`--require-complete` does not require one. A recorded `fail` or `invalid` is
-evidence, not a missing artifact, so the option leaves it alone; read it against
-the fixture's `FIXTURE.md` before calling it a regression. Status describes the
-last recorded artifacts and is not a certification. The generated
+`missing` is an absent artifact; `abort` is a recorded initialization abort on
+a backend the case declares in `expected_aborts`. An undeclared abort propagates
+as a run error and writes no manifest, so only a declared abort is recorded as
+`abort`. The declaration schema and its failure rule are in
+[`architecture.md` § simulation_registry.json](../02-architecture/architecture.md#simulation_registryjson).
+`--require-complete` treats an absent build, run, or comparison artifact as
+failure; a matched `abort` is recorded evidence, not a missing run, so it
+satisfies the run requirement alongside `ok`. A completed run stays `ok` when
+its `result.csv` is absent — result CSVs are git-ignored derived output in this
+checkout — so a missing CSV does not change run status, and `--require-complete`
+does not require one. A recorded `fail` or `invalid` is evidence, not a missing
+artifact, so the option leaves it alone; read it against the fixture's
+`FIXTURE.md` before calling it a regression. Status describes the last recorded
+artifacts and is not a certification. The generated
 [`models/STATUS.md`](../../../models/STATUS.md) is the repository's snapshot of
 this same state.
 
@@ -114,7 +121,10 @@ comparison. `invalid` means the comparison was not fit to judge; it is not a
 - **Tolerance source:** the registry `gate` entry, frozen into `setup.json`.
 
 `run_comparisons.py` records gates without failing; `--fail-on-gate` exits
-nonzero when any gate fails or is invalid.
+nonzero when any gate fails or is invalid. It skips a manifest whose status is
+not `completed`, printing
+`Skipping aborted simulation for <model>/<case>: <backend>`; an aborted run
+contributes no engine pair or reference comparison.
 
 ## Fixture-Specific Notes
 
@@ -122,10 +132,10 @@ nonzero when any gate fails or is invalid.
   outputs, so the gate runs at tight tolerances.
 - **Guard fixtures** (`signal_init_chain_guard`, `signal_init_loop_guard`) fail
   initialization by design. `signal_init_chain_guard` aborts on `ssp4sim` and
-  runs on `OMSimulator`; `signal_init_loop_guard` aborts on both and produces no
-  result, so its cells read `missing`. Those non-`ok` cells and the abort
-  messages are the expected evidence; each `FIXTURE.md` states the required
-  engine behavior.
+  runs on `OMSimulator`; `signal_init_loop_guard` aborts on both. Each declared
+  abort records `simulation.json` with `status: aborted` and no `result.csv`, so
+  its cell reads `abort`; those non-`ok` cells and the recorded error lines are
+  the expected evidence. Each `FIXTURE.md` states the required engine behavior.
 - **Simple reference models** show small solver-dependent drift.
 - **Composite models** (dcmotor, ravs_v1, ravs_v2) show wider divergence from
   multi-FMU coupling and cross-component signal routing.

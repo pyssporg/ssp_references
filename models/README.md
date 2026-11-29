@@ -16,9 +16,10 @@ fixture.
 - **`FIXTURE.md`** is the model's contract: provenance, architecture, analyses,
   expected behavior, and the failures the model is meant to catch. Read it
   before calling a failed run a regression.
-- **`STATUS.md`** (generated) is observed: the last build, each engine's run,
-  and the gate verdict for every case. The `Backends` column in the tables below
-  is registration intent; STATUS reports observed state.
+- **`STATUS.md`** (generated) is observed: the last build, each engine's run
+  (`ok`, `abort`, `failed`, `missing`), and the gate verdict for every case. The
+  `Backends` column in the tables below is registration intent; STATUS reports
+  observed state.
 - **Run one model:** the commands are in
   [Work with one model](../README.md#work-with-one-model); add `--case` to
   narrow a multi-case model. Artifacts land

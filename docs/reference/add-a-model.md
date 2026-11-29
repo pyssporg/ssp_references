@@ -73,6 +73,24 @@ the loader is [`scripts/workflow/registry.py`](../../scripts/workflow/registry.p
 The registry is the exclusive source of truth for active model/analysis/backend
 combinations; it is not derived from the SSP directory tree.
 
+### Declaring an expected abort
+
+A case declares an expected abort only when the fixture is authored to make
+initialization fail on that engine and the abort is the evidence the fixture
+pins; the guard fixtures are the working examples. Add the backend name to the
+case's `expected_aborts`; the schema, subset validation, and failure rule are in
+[`architecture.md` § simulation_registry.json](../breakdown/02-architecture/architecture.md#simulation_registryjson).
+The declaration is not a way to silence a failure: it covers an abort at
+initialization on the named backend only, and every other outcome remains a
+failure to diagnose.
+
+Verify the abort is real before declaring it: the run must print the manifest
+path and an `expected abort:` line, write
+`artifacts/simulation/<model>/<analysis>/<backend>/simulation.json` with
+`status: aborted`, `expected: true`, and the engine's first error line, and
+produce no `result.csv`. Read that error against the fixture's documented
+behavior; a declaration does not create or explain the abort.
+
 ## 3. Update the catalog and status
 
 Add the model to [`models/README.md`](../../models/README.md) under its fixture

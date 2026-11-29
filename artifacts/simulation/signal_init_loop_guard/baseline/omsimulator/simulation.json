@@ -1,0 +1,14 @@
+{
+  "artifacts": [],
+  "error": "Failed to initialize model: Status.error",
+  "expected": true,
+  "request": {
+    "backend": "omsimulator",
+    "case": "baseline",
+    "model": "signal_init_loop_guard",
+    "setup_manifest": "../setup.json"
+  },
+  "result": "result.csv",
+  "runtime_s": null,
+  "status": "aborted"
+}

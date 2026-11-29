@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from pyssp_simulate import BackendNotAvailableError
 
 from workflow.layout import ArtifactLayout
 from workflow.setup import SimulationSetup, SimulationWindow
@@ -111,3 +113,57 @@ def test_simulate_backend_delegates_to_pyssp_simulate(
     assert run.artifacts == (artifact,)
     assert run.to_dict()["tolerance"] == pytest.approx(1e-5)
     assert run.manifest_path.is_file()
+
+
+def test_expected_abort_writes_manifest_without_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = _request(tmp_path)
+
+    def aborting_simulate(spec, backend):
+        spec.result_file.parent.mkdir(parents=True, exist_ok=True)
+        spec.result_file.write_text("partial\n")
+        raise RuntimeError("engine aborted\nmore detail")
+
+    monkeypatch.setattr("workflow.simulate.simulate", aborting_simulate)
+
+    run = simulate_backend(request, expected_abort=True)
+
+    payload = json.loads(run.manifest_path.read_text(encoding="utf-8"))
+    assert run.status == "aborted"
+    assert payload["status"] == "aborted"
+    assert payload["expected"] is True
+    assert payload["error"] == "engine aborted"
+    assert not request.result_path.exists()
+
+
+def test_undeclared_abort_reraises_without_a_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = _request(tmp_path)
+
+    def aborting_simulate(spec, backend):
+        raise RuntimeError("engine aborted")
+
+    monkeypatch.setattr("workflow.simulate.simulate", aborting_simulate)
+
+    with pytest.raises(RuntimeError, match="engine aborted"):
+        simulate_backend(request)
+
+    assert not request.manifest_path.exists()
+
+
+def test_expected_abort_does_not_mask_a_missing_backend(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = _request(tmp_path)
+
+    def unavailable_simulate(spec, backend):
+        raise BackendNotAvailableError("engine is not installed")
+
+    monkeypatch.setattr("workflow.simulate.simulate", unavailable_simulate)
+
+    with pytest.raises(BackendNotAvailableError, match="not installed"):
+        simulate_backend(request, expected_abort=True)
+
+    assert not request.manifest_path.exists()

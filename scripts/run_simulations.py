@@ -85,8 +85,11 @@ def main() -> int:
 
         for backend in backends:
             request = SimulationRequest(setup=setup, backend=backend)
-            run = simulate_backend(request)
+            run = simulate_backend(request, expected_abort=backend in spec.expected_aborts)
             print(run.manifest_path)
+            if run.status == "aborted":
+                print(f"expected abort: {backend} ({run.error})")
+                continue
             print(run.result_path)
 
     return 0

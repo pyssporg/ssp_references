@@ -380,6 +380,16 @@ and-backend selection matrix. It lists every model with:
 - The signals to compare during post-processing (`compare_signals`).
 - One or more named cases, each naming its analysis, its `build` name, the
   backends to run, reference baselines, and gate policy.
+- An optional case `expected_aborts` list names backends whose abort at
+  initialization is recorded as evidence. Every name must appear in that case's
+  `backends`; the loader rejects any other name. On a declared backend an abort
+  writes `simulation.json` with `status: aborted`, `expected: true`, and the
+  first line of the engine error, writes no `result.csv`, and lets the simulate
+  command exit 0 after printing the manifest path and an `expected abort:` line.
+  An abort on an undeclared backend propagates as before. A declared backend
+  that completes is a failure, as is an aborted manifest the case does not
+  declare. The guard fixtures (`signal_init_chain_guard`,
+  `signal_init_loop_guard`) are the only current users.
 
 The artifact path is `artifacts/models/<model>/<analysis>/<build>` and the analysis
 artifacts are at `artifacts/analyses/<model>/<analysis>`.

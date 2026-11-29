@@ -6,8 +6,9 @@
 Part of the [model catalog](README.md) and the [documentation index](../docs/README.md).
 
 Observed from the last recorded artifacts under `artifacts/`; it is a
-snapshot, not a certification. `ok` is a recorded completed run, `failed` a
-recorded error, `missing` an absent artifact, and `-` means the engine is not
+snapshot, not a certification. `ok` is a recorded completed run, `abort` a
+declared expected abort, `failed` a recorded error, `missing` an absent
+artifact, and `-` means the engine is not
 registered for that case. A run can be `ok` on two engines and still
 disagree: engine-to-engine agreement is the gate tables below. Gate verdicts
 are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks
@@ -19,7 +20,7 @@ for the model.
 |---|---|---|---|---|
 | BouncingBall / baseline | ok | ok | ok | - |
 | Dahlquist / baseline | ok | ok | ok | ok |
-| ravs_v1 / baseline | ok | missing | missing | - |
+| ravs_v1 / baseline | ok | ok | ok | - |
 | ravs_v2 / baseline | ok | - | ok | - |
 | Resource / baseline | ok | ok | ok | - |
 | signal_delay_detector / baseline | ok | ok | ok | - |
@@ -29,9 +30,9 @@ for the model.
 | signal_sine_gain_add / baseline | ok | ok | ok | - |
 | signal_step_add / baseline | ok | ok | ok | - |
 | signal_step_gain / baseline | ok | ok | ok | ok |
-| signal_init_chain_guard / baseline | ok | missing | ok | - |
+| signal_init_chain_guard / baseline | ok | abort | ok | - |
 | signal_init_loop / baseline | ok | ok | ok | - |
-| signal_init_loop_guard / baseline | ok | missing | missing | - |
+| signal_init_loop_guard / baseline | ok | abort | abort | - |
 | signal_step_product / baseline | ok | ok | ok | ok |
 | signal_init_chain / baseline | ok | ok | ok | - |
 | Stair / baseline | ok | ok | ok | - |
@@ -66,7 +67,7 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | Dahlquist / baseline | ssp4sim~omsimulator | pass |
 | Dahlquist / baseline | ssp4sim~fmpy | pass |
 | Dahlquist / baseline | omsimulator~fmpy | pass |
-| ravs_v1 / baseline | - | - |
+| ravs_v1 / baseline | ssp4sim~omsimulator | invalid |
 | ravs_v2 / baseline | - | - |
 | Resource / baseline | ssp4sim~omsimulator | invalid |
 | signal_delay_detector / baseline | ssp4sim~omsimulator | fail |
@@ -140,8 +141,8 @@ backend did not run. Cases without a registered reference have no row.
 
 - 30 models, 38 registered cases
 - builds: 38/38 ok
-- simulations: 71 ok, 0 failed, 5 missing
-- result CSVs: 6/71 present
-- gates: 35 pass, 6 fail, 1 invalid, 0 not-evaluated, 0 missing
+- simulations: 73 ok, 3 abort, 0 failed, 0 missing
+- result CSVs: 9/76 present
+- gates: 35 pass, 6 fail, 2 invalid, 0 not-evaluated, 0 missing
 - references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
 - Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

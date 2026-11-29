@@ -265,6 +265,9 @@
           "backends": [
             "ssp4sim",
             "omsimulator"
+          ],
+          "expected_aborts": [
+            "ssp4sim"
           ]
         }
       ],
@@ -299,6 +302,10 @@
           "name": "baseline",
           "analysis": "baseline",
           "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ],
+          "expected_aborts": [
             "ssp4sim",
             "omsimulator"
           ]

@@ -23,7 +23,7 @@ from pyssp_simulate import (
     prepare_runtime_ssp,
     read_result_csv,
 )
-from pyssp_standard import SSD, SSP, SSV
+from pyssp_standard import SSD, SSP
 from pyssp_vv.evidence import (
     METRIC_COLUMNS,
     MetricRow,

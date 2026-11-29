@@ -16,8 +16,8 @@ Start here:
   report `BouncingBall`.
 - [Model catalog](models/README.md) — choose a fixture and find its contract and
   reference baselines.
-- [Status snapshot](models/STATUS.md) — which engines have run each model and how
-  the comparison gates stand.
+- [Status snapshot](models/STATUS.md) — which engines have run each model,
+  including recorded expected aborts, and how the comparison gates stand.
 - [FMI compatibility](FMI-COMPATIBILITY.md) — engine compatibility summary,
   which tools import our FMUs, and what is not covered yet.
 - [Documentation index](docs/README.md) — every guide and reference, routed by
@@ -51,7 +51,8 @@ python3 scripts/model_status.py --model BouncingBall
 The build writes the runnable SSP under `artifacts/models/BouncingBall/`, the
 engine results under `artifacts/simulation/BouncingBall/`, and metrics and gate
 verdicts under `artifacts/comparisons/BouncingBall/`. The last command prints the
-model's status row with its build, per-engine runs, gates, and reference verdicts.
+model's status row with its build, per-engine runs (`ok`, `abort`, `failed`,
+`missing`), gates, and reference verdicts.
 
 ## Find a model
 
@@ -147,7 +148,8 @@ outcome to expect.
 
 Result CSVs are derived, git-ignored output. `model_status.py` reports them as
 `result CSVs: N/M present`; a missing CSV does not change a completed run's
-status. Metrics schemas, cell values, and tolerance sources are in
+status, and a declared expected abort is `abort`, not `missing`. Metrics
+schemas, cell values, and tolerance sources are in
 [Results Interpretation](docs/breakdown/05-operation/results-interpretation.md).
 
 ## Environment

@@ -46,6 +46,7 @@ class RegistryCase:
     analysis: str | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
+    expected_aborts: tuple[str, ...] = ()
 
     @classmethod
     def from_dict(cls, data: dict) -> "RegistryCase":
@@ -55,6 +56,16 @@ class RegistryCase:
         normalized_backends = tuple(str(backend).lower() for backend in backends)
         if not normalized_backends:
             raise ValueError("Registry case backends must not be empty")
+        raw_expected = data.get("expected_aborts", [])
+        if not isinstance(raw_expected, list):
+            raise TypeError("Registry case expected_aborts must be a list of backend names")
+        expected_aborts = tuple(str(backend).lower() for backend in raw_expected)
+        unknown = [backend for backend in expected_aborts if backend not in normalized_backends]
+        if unknown:
+            raise ValueError(
+                "Registry case expected_aborts must name declared backends; "
+                f"unknown: {', '.join(unknown)}"
+            )
         analysis = data.get("analysis")
         return cls(
             name=str(data["name"]),
@@ -65,6 +76,7 @@ class RegistryCase:
                 for reference in data.get("reference_csvs", [])
             ),
             gate=GateConfig.from_dict(data.get("gate")),
+            expected_aborts=expected_aborts,
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -78,6 +90,8 @@ class RegistryCase:
             data["reference_csvs"] = [reference.to_dict() for reference in self.reference_csvs]
         if self.gate != GateConfig():
             data["gate"] = self.gate.to_dict()
+        if self.expected_aborts:
+            data["expected_aborts"] = list(self.expected_aborts)
         return data
 
 
@@ -128,6 +142,7 @@ class SimulationCaseSpec:
     compare_signals: tuple[str, ...]
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
+    expected_aborts: tuple[str, ...] = ()
     build_name: str | None = None
     analysis_name: str | None = None
     analysis_root: Path | None = None
@@ -225,6 +240,11 @@ class SimulationRegistry:
                         compare_signals=model.compare_signals,
                         reference_csvs=case.reference_csvs,
                         gate=case.gate,
+                        expected_aborts=tuple(
+                            backend
+                            for backend in case.expected_aborts
+                            if backend in selected_backends
+                        ),
                         build_name=build_name,
                         analysis_name=analysis_name,
                         analysis_root=layout.analysis_root,

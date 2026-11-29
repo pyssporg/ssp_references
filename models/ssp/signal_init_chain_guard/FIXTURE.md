@@ -97,8 +97,9 @@ Measured against the built SSP (`artifacts/simulation/signal_init_chain_guard/ba
   No errors in the log.
 - **ssp4sim**: aborts during initialization. The log reports
   `[exit_init] exit_initialization_mode failed for guard`; the process
-  terminates with SIGABRT (exit code 134, core dumped) and produces an
-  empty result (0 data rows).
+  terminates with SIGABRT (exit code 134, core dumped). The run records an
+  aborted manifest (`status: aborted`, `expected: true`, with that error line)
+  and writes no `result.csv`, so the case's cell reads `abort`.
 
 ## Intent
 

@@ -88,23 +88,22 @@ and the engine must abort.
   silently emitting inf/NaN trajectories.
 - Raise the bar beyond `signal_init_loop`: that fixture is the
   division-free cyclic loop omsimulator handles by iterating; this
-  fixture adds the division and is deliberately beyond every
-  registered engine today — the documented development target for
-  loop-capable initialization (loop-breaking propagation or
-  reload-and-retry).
+  fixture adds the division and requires loop-breaking propagation so
+  `div` never evaluates at the default zero. ssp4sim's default
+  `dependency` strategy clears it; omsimulator still rejects it.
 
 ## Expected Behavior
 
-No registered engine can simulate this fixture as authored: every
-initialization strategy that evaluates `div` with its input at the
-default 0.0 divides by zero. Two implementable engine capabilities
-would pass it, and the fixture accepts either — it tests the
-requirement (reach consistent loop initialization despite an FMU
-rejecting init), not the mechanism:
+Any initialization that evaluates `div` with its input at the default
+0.0 divides by zero. Two engine capabilities pass the fixture, and it
+accepts either — it tests the requirement (reach consistent loop
+initialization despite an FMU rejecting init), not the mechanism:
 
 - **Loop-breaking initialization**: propagate the freshly committed
   upstream output into `div` before it exits initialization
-  (Gauss-Seidel-at-initialization with `gain` first).
+  (Gauss-Seidel-at-initialization with `gain` first). ssp4sim's default
+  `dependency` strategy does this, so the fixture runs and reaches the
+  frontier fixed point.
 - **Reload-and-retry initialization**: when the FMU rejects init with
   `fmi2Error`, free it, reload a fresh instance, set a nonzero input
   guess (any nonzero value survives the division), and re-enter
@@ -113,21 +112,24 @@ rejecting init), not the mechanism:
   bookkeeping: after `fmi2Error` the FMI 2.0 contract forbids reusing
   the instance, so reload is the only legal way to retry.
 
-No registered engine has either capability today; the fixture pins
-the requirement and its strict xfail in the parent sweep goes loud
-the day an engine passes it.
+ssp4sim implements loop-breaking; no engine implements reload-and-retry.
 
 ## Engine-Specific Notes
 
 Verified against the built SSP (`artifacts/simulation/signal_init_loop_guard/baseline/`):
 
-- **ssp4sim**: initializes each FMU independently. At
-  `fmi2ExitInitializationMode` `div.u` holds its default 0.0, the FMU
-  rejects initialization, and the engine aborts: the log reports
-  `[exit_init] exit_initialization_mode failed for div`; the process
-  terminates (exit code 1) and records an aborted manifest (`status: aborted`,
-  `expected: true`, with that error line); no `result.csv` is written. The
-  execution kernel is `JacobiParallelTBB` (Jacobi-style).
+- **ssp4sim** (`dependency`, current default): enters the cyclic
+  component with `gain` first, publishes `gain.y = 10.0`, then pulls it
+  into `div.u` before `div` exits initialization. The Gauss-Seidel loop
+  converges to `div.u = gain.y ≈ 13.660254`, `div.y = gain.u ≈ 7.320508`,
+  and the run produces a result.
+- **ssp4sim** (`independent`, opt-out): initializes each FMU
+  independently. At `fmi2ExitInitializationMode` `div.u` holds its default
+  0.0, the FMU rejects initialization, and the engine aborts: the log
+  reports `[exit_init] exit_initialization_mode failed for div`; the run
+  records an aborted manifest (`status: aborted`, `expected: true`, with that
+  error line) and writes no `result.csv`. The CLI exits 1; the execution
+  kernel is `JacobiParallelTBB` (Jacobi-style).
 - **omsimulator**: detects the loop (`Alg. loop (size 2/4)
   model.root.gain, model.root.div`) and iterates during initialization,
   but evaluates outputs at start values first (Jacobi-style): the FMU's
@@ -137,16 +139,17 @@ Verified against the built SSP (`artifacts/simulation/signal_init_loop_guard/bas
   records an aborted manifest (`status: aborted`, `expected: true`, with that
   error line); no `result.csv` is written.
 
-Both backends are declared expected aborts, so their cells read `abort`; with
-no completed run the comparison stage skips the case, and the recorded evidence
-is the two abort manifests and their error lines. The crash points differ and
-are diagnostic: ssp4sim fails at
-`exitInitializationMode` (independent per-FMU initialization);
-omsimulator fails during its initialization-loop output evaluation
-(before any input was set).
+With ssp4sim's default `dependency` mode the case produces a result; the
+independent opt-out and omsimulator remain declared expected aborts, so their
+cells read `abort`. For those aborts the comparison stage skips the case and
+the recorded evidence is the abort manifest and its error line; the crash
+points differ and are diagnostic: independent ssp4sim fails at
+`exitInitializationMode` (per-FMU initialization); omsimulator fails during
+its initialization-loop output evaluation (before any input was set).
 
-Every ssp4sim executor mode aborts identically (verified on the built
-SSP with a hand-edited `simulation.executor.method`):
+Under independent initialization every ssp4sim executor mode aborts
+identically (verified on the built SSP with a hand-edited
+`simulation.executor.method`):
 
 - `jacobi` (default, all parallel variants), `seidel`, and `la2` all
   fail with `[exit_init] exit_initialization_mode failed for div`.
@@ -158,10 +161,11 @@ SSP with a hand-edited `simulation.executor.method`):
 
 ## Strategy Role
 
-- Deterministic hard-failure fixture targeting initialization semantics
-  under a cyclic connection graph with a division.
-- Behavioral/regression level: verifies loud rejection (abort) of an
-  un-initializable loop, and distinguishes crash modes across engines.
+- Deterministic initialization fixture targeting a cyclic connection
+  graph with a division.
+- Behavioral/regression level: verifies loop-breaking success under
+  dependency-ordered initialization and loud rejection (abort) under
+  independent initialization; distinguishes crash modes across engines.
 - Complements `signal_init_loop` (silent wrong frontier values in the
   same topology) and `signal_init_chain_guard` (crash in an acyclic chain).
 
@@ -198,7 +202,10 @@ SSP with a hand-edited `simulation.executor.method`):
 
 ## Typical Use
 
-- Verifying that an engine aborts loudly on a divide-by-zero inside a
-  cross-FMU initialization loop instead of producing non-finite output.
+- Verifying loop-breaking initialization on a divide-by-zero inside a
+  cross-FMU initialization loop (ssp4sim `dependency`).
+- Verifying that an engine aborts loudly instead of producing non-finite
+  output when it evaluates the divisor at its default zero (ssp4sim
+  `independent`, omsimulator).
 - Crash-mode regression fixture alongside `signal_init_chain_guard` (acyclic
   crash) and `signal_init_loop` (silent cyclic failure).

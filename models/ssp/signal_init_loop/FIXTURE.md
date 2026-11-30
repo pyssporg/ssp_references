@@ -105,10 +105,10 @@ With iterative initialization, at the start-time frontier (t=0) both
 outputs already equal the fixed point: `gain_a.y = 13.333333`,
 `gain_b.y = 6.666667`, constant over the whole window.
 
-With independent initialization, the frontier commits the defaults and
+With the opt-out `independent` mode, the frontier commits the defaults and
 runtime routing heals the loop geometrically (the committed values are
-one full loop-turn stale, contracting by 0.25 per two hops), as the
-measured baseline run under
+one full loop-turn stale, contracting by 0.25 per two hops), as the stored
+baseline run under
 `artifacts/simulation/signal_init_loop/baseline/` shows:
 
 | t | gain_a.y | gain_b.y |
@@ -135,16 +135,18 @@ Verified across the two registered backends on the same built SSP:
   model.root.gain_b, model.root.gain_a`; at the frontier (t=0.0):
   `gain_a.u = 6.66666666667`, `gain_a.y = 13.3333333333`,
   `gain_b.u = 13.3333333333`, `gain_b.y = 6.66666666667`. No errors.
-- **ssp4sim** initializes each component independently: both inputs hold
-  their defaults (0.0) at the frontier, the outputs commit 10.0 and 0.0,
-  and the loop heals geometrically over the first ~12 steps (table
-  above). No crash — the wrong committed values are silent.
+- **ssp4sim** defaults to `simulation.initialization.method=dependency`
+  (Gauss-Seidel over the cyclic component), so both outputs equal the fixed
+  point from the first row, matching omsimulator. With the opt-out
+  `independent` mode both inputs hold their defaults (0.0) at the frontier,
+  the outputs commit 10.0 and 0.0, and the loop heals geometrically over the
+  first ~12 steps (table above). No crash — the wrong committed values are
+  silent.
 
-The cross-engine comparison
+The stored cross-engine comparison
 (`artifacts/comparisons/signal_init_loop/baseline/ssp4sim_vs_omsimulator/`)
-is valid and fails on both compare signals — the gate failure is the
-fixture's finding, expected under engines that do not iterate during
-initialization.
+is independent-mode evidence and still fails on both compare signals; it was
+not regenerated against the dependency default.
 
 ## Strategy Role
 
@@ -164,8 +166,8 @@ initialization.
   and now initializes independently changes the frontier values.
 - Silent convergence masking: the loop contracts geometrically, so only
   the start-time frontier exposes the difference.
-- Gate expectation: the cross-engine comparison fails on both signals as
-  long as one registered engine initializes independently.
+- Stored gate expectation: the independent-mode comparison fails on both
+  signals; both engines now iterate during initialization.
 
 ## Simulation Notes
 

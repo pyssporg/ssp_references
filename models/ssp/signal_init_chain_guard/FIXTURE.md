@@ -37,8 +37,9 @@ mode that is silent in `signal_init_chain` becomes a hard crash at startup.
 - Behavior anchor for the FMI 2.0 initialization contract: an engine must
   propagate committed upstream outputs through connections before the guard
   exits initialization.
-- Cross-engine diagnostic: `omsimulator` runs the full window and `ssp4sim`
-  aborts during initialization; a change in either direction is reported.
+- Cross-engine diagnostic: `omsimulator` and ssp4sim's default
+  `dependency` mode run the full window; ssp4sim's opt-out `independent`
+  mode aborts during initialization. A change in any direction is reported.
 
 ## Backends
 
@@ -84,9 +85,11 @@ startup instead of producing a subtly wrong first steps.
   before the guard exits initialization: `guard.u = 10.0` at the frontier, the
   assert passes, and the full window simulates with all three outputs equal to
   the sine value.
-- **ssp4sim** initializes the guard independently; the guard's input holds its
-  default zero at `exitInitializationMode`, the assert fails, and the process
-  aborts before producing a result.
+- **ssp4sim** defaults to `simulation.initialization.method=dependency`, so
+  the guard's input holds the committed upstream value and the fixture runs
+  the full window like omsimulator. With the opt-out `independent` mode the
+  guard's input holds its default zero at `exitInitializationMode`, the assert
+  fails, and the process aborts before producing a result.
 
 ### Verified Behavior
 
@@ -95,11 +98,14 @@ Measured against the built SSP (`artifacts/simulation/signal_init_chain_guard/ba
 - **omsimulator**: runs the full window. At the frontier (t=0.0):
   `guard.u = 10.0`, `guard.y = 10.0`, `add.u1 = 10.0`, `add.y = 10.0`.
   No errors in the log.
-- **ssp4sim**: aborts during initialization. The log reports
-  `[exit_init] exit_initialization_mode failed for guard`; the process
-  terminates with SIGABRT (exit code 134, core dumped). The run records an
-  aborted manifest (`status: aborted`, `expected: true`, with that error line)
-  and writes no `result.csv`, so the case's cell reads `abort`.
+- **ssp4sim** (`dependency`, current default): runs the full window and
+  matches omsimulator (`guard.u = 10.0`, `guard.y = 10.0`, `add.y = 10.0`).
+- **ssp4sim** (`independent`, opt-out): aborts during initialization. The log
+  reports `[exit_init] exit_initialization_mode failed for guard`; the run
+  records an aborted manifest (`status: aborted`, `expected: true`, with that
+  error line) and writes no `result.csv`, so that run's cell reads `abort`.
+  The CLI exits 1; older builds terminated with SIGABRT (exit code 134, core
+  dumped).
 
 ## Intent
 

@@ -104,9 +104,9 @@ chain of three components.
 With source-first (topological) initialization, at the start-time frontier
 (t=0) all three outputs equal 10.0, the offset.
 
-When components initialize independently, each downstream component commits
-its default start value (0.0) and lags exactly one timestep per chain hop, as
-the measured baseline run under
+With the opt-out `independent` mode, each downstream component commits its
+default start value (0.0) and lags exactly one timestep per chain hop, as the
+stored baseline run under
 `artifacts/simulation/signal_init_chain/baseline/` shows:
 
 | t | source.y | gain.y | add.y |
@@ -126,15 +126,16 @@ Verified across the two registered backends on the same built SSP:
   at the frontier (t=0.0) the downstream inputs already hold the upstream
   values — `gain.u = 10.0`, `add.u1 = 10.0` — and all outputs are correct
   from the first row.
-- **ssp4sim** initializes each component independently: downstream components
-  commit their FMU defaults (0.0) at the frontier and catch up one timestep
-  per chain hop (table above).
+- **ssp4sim** defaults to dependency-ordered initialization
+  (`simulation.initialization.method=dependency`) and matches omsimulator at
+  the frontier: all three outputs are 10.0 from the first row. With the
+  opt-out `independent` mode, downstream components commit their FMU defaults
+  (0.0) and catch up one timestep per chain hop (table above).
 
-The cross-engine comparison
+The stored cross-engine comparison
 (`artifacts/comparisons/signal_init_chain/baseline/ssp4sim_vs_omsimulator/`)
-is valid and fails on `add.y: criterion-exceeded (10.0 > 0.106)` — the gate
-failure is the fixture's finding, expected under engines that do not propagate
-initialization-time data through connections.
+is independent-mode evidence and still fails on `add.y: criterion-exceeded
+(10.0 > 0.106)`; it was not regenerated against the dependency default.
 
 ## Strategy Role
 
@@ -149,8 +150,8 @@ initialization-time data through connections.
 - Initialization-order regressions in engines that order initialization.
 - Silent convergence masking: a chain of pass-throughs heals after one step,
   so only the frontier values reveal the initialization behavior.
-- Gate expectation: the cross-engine comparison fails on the downstream
-  signals as long as one registered engine initializes independently.
+- Stored gate expectation: the independent-mode comparison fails on the
+  downstream signals; both engines now propagate initialization-time data.
 
 ## Simulation Notes
 

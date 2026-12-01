@@ -117,7 +117,10 @@ comparison. `invalid` means the comparison was not fit to judge; it is not a
 
 - **Pass:** every judged signal meets `atol`/`rtol`; invariants hold.
 - **Fail:** a signal or invariant misses its criterion.
-- **Invalid:** no measurement supported a judgment.
+- **Invalid:** no measurement supported a judgment (no comparable samples,
+  coverage below the minimum, non-finite reference range, or shift at the search
+  boundary). A flat (constant) signal is judged with `flat_criterion`, not
+  marked invalid.
 - **Tolerance source:** the registry `gate` entry, frozen into `setup.json`.
 
 `run_comparisons.py` records gates without failing; `--fail-on-gate` exits

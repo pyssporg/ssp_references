@@ -2,13 +2,13 @@
   "candidate_label": "omsimulator",
   "gate": {
     "reasons": [
-      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "AdaptionUnit.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
       "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (32.3447 > 3.18834 (max_abs_error))",
-      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)",
+      "Atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)",
       "ECS_HW.LHexTout: criterion-exceeded (17.542 > 3.00057 (max_abs_error))",
-      "ECS_SW.TCoolingPack: degenerate-signal (reference range=0 <= 0)"
+      "ECS_SW.TCoolingPack: flat-signal (reference range=0; judged by max_abs_error)"
     ],
-    "status": "invalid"
+    "status": "fail"
   },
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",

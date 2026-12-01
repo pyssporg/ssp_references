@@ -10,7 +10,7 @@
     "backend": "ssp4sim",
     "reference": "reference-me",
     "reference_gate": false,
-    "reference_path": "/home/eriro/pwa/2_work/ssp_references/models/ssp/Dahlquist/references/Dahlquist-me.csv",
+    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/models/ssp/Dahlquist/references/Dahlquist-me.csv",
     "run_manifest": "../../../../../simulation/Dahlquist/baseline/ssp4sim/simulation.json"
   },
   "summary": {
@@ -20,7 +20,7 @@
     "max_shift_abs_error": 0.09240000565675588,
     "mean_abs_error": 0.004467228560543216,
     "min_coverage": 1.0,
-    "rmse": 0.010489587009173813,
+    "rmse": 0.010489587009173811,
     "run_a_label": "reference-me",
     "run_b_label": "ssp4sim",
     "time_points": 10001

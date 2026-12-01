@@ -2,8 +2,7 @@
   "analysis": "baseline",
   "analysis_root": "../../../analyses/signal_nested_external_bindings/baseline",
   "backends": [
-    "ssp4sim",
-    "omsimulator"
+    "ssp4sim"
   ],
   "case": "baseline",
   "compare_signals": [

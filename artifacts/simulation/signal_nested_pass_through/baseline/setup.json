@@ -2,8 +2,7 @@
   "analysis": "baseline",
   "analysis_root": "../../../analyses/signal_nested_pass_through/baseline",
   "backends": [
-    "ssp4sim",
-    "omsimulator"
+    "ssp4sim"
   ],
   "case": "baseline",
   "compare_signals": [

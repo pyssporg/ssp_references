@@ -2,9 +2,9 @@
   "candidate_label": "omsimulator",
   "gate": {
     "reasons": [
-      "y: degenerate-signal (reference range=0 <= 0)"
+      "y: flat-signal (reference range=0; judged by max_abs_error)"
     ],
-    "status": "invalid"
+    "status": "pass"
   },
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",

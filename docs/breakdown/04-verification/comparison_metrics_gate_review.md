@@ -95,8 +95,9 @@ Reasons are recorded as `signal: code (detail)` strings.
   the least deviation, composite fixtures the most.
 - Model signal invariants use the separate, tighter
   `max_invariant_abs_error`.
-- A signal with a near-zero expected range is judged by absolute error; a
-  scaled criterion is not implemented.
+- A signal whose reference range is at or below `degenerate_range` (default:
+  exact constants) is judged with `flat_criterion`, absolute error at the main
+  tolerance by default. A non-finite reference range is `invalid`.
 
 ---
 

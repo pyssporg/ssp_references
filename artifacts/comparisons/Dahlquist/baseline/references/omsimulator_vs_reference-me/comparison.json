@@ -10,7 +10,7 @@
     "backend": "omsimulator",
     "reference": "reference-me",
     "reference_gate": false,
-    "reference_path": "/home/eriro/pwa/2_work/ssp_references/models/ssp/Dahlquist/references/Dahlquist-me.csv",
+    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/models/ssp/Dahlquist/references/Dahlquist-me.csv",
     "run_manifest": "../../../../../simulation/Dahlquist/baseline/omsimulator/simulation.json"
   },
   "summary": {

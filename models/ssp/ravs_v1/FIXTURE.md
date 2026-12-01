@@ -132,8 +132,10 @@ The engine pair `ssp4sim ~ omsimulator` does not pass its gate, and the verdict
 is expected rather than a defect in the fixture:
 
 - `Aircraft_State`, `Pamb`, and `TCoolingPack` are constant channels (input
-  value, sea-level ambient, and a post-first-step discrete output), so the gate
-  can judge none of them; only `TCoolingPack` differs, by one sample at `t=0`.
+  value, sea-level ambient, and a post-first-step discrete output). They are
+  judged by the flat absolute-error criterion, so they pass once the `t=0`
+  logging offset is excluded; only `TCoolingPack` differs, by one sample at
+  `t=0`, inside the edge mask.
 - The thermal control loop
   `ECS_HW.LHexTout → AdaptionUnit.sWsignals.TLiquid → ECS_SW.Input.TLiquid →
   ECS_SW.TCoolingPack → ECS_HW.reqCoolingTemperature` is direct feedthrough.
@@ -146,8 +148,8 @@ is expected rather than a defect in the fixture:
   OMSimulator logs its initial state at `t=0`. Raw differences at the first
   sample (285.46 K, 26.96 K) are that logging offset, not dynamics.
 
-The same five gate reasons appear in the legacy `embrace` comparison, so this
-is not a regression from the rename. Use the pair to study loop-breaking
+The legacy `embrace` comparison records the same startup-transient reasons, so
+this is not a regression from the rename. Use the pair to study loop-breaking
 behavior, not as an agreement gate.
 
 ## Typical Use

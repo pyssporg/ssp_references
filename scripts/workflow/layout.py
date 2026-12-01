@@ -44,7 +44,7 @@ class ArtifactLayout:
             effective_analysis = analysis_name or case_name
             return cls(
                 model_name=model_name,
-                case_name=effective_analysis,
+                case_name=case_name,
                 ssp_root=(
                     artifacts_root
                     / "models"

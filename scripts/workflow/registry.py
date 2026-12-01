@@ -44,6 +44,7 @@ class RegistryCase:
     name: str
     backends: tuple[str, ...]
     analysis: str | None = None
+    executor: str | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
     expected_aborts: tuple[str, ...] = ()
@@ -67,10 +68,12 @@ class RegistryCase:
                 f"unknown: {', '.join(unknown)}"
             )
         analysis = data.get("analysis")
+        executor = data.get("executor")
         return cls(
             name=str(data["name"]),
             backends=normalized_backends,
             analysis=str(analysis) if analysis is not None else None,
+            executor=str(executor) if executor is not None else None,
             reference_csvs=tuple(
                 RegistryReferenceCsv.from_dict(reference)
                 for reference in data.get("reference_csvs", [])
@@ -86,6 +89,8 @@ class RegistryCase:
         }
         if self.analysis is not None:
             data["analysis"] = self.analysis
+        if self.executor is not None:
+            data["executor"] = self.executor
         if self.reference_csvs:
             data["reference_csvs"] = [reference.to_dict() for reference in self.reference_csvs]
         if self.gate != GateConfig():
@@ -140,6 +145,7 @@ class SimulationCaseSpec:
     ssp_root: Path
     backends: tuple[str, ...]
     compare_signals: tuple[str, ...]
+    executor: str | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
     expected_aborts: tuple[str, ...] = ()
@@ -156,7 +162,7 @@ class SimulationCaseSpec:
         if self.is_analysis_case:
             return ArtifactLayout.from_model_root(
                 self.model_name,
-                self.analysis_name,
+                self.case_name,
                 self.ssp_root,
                 self.analysis_root,
             )
@@ -238,6 +244,7 @@ class SimulationRegistry:
                         ssp_root=layout.ssp_root,
                         backends=selected_backends,
                         compare_signals=model.compare_signals,
+                        executor=case.executor,
                         reference_csvs=case.reference_csvs,
                         gate=case.gate,
                         expected_aborts=tuple(

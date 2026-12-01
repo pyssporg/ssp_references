@@ -42,6 +42,7 @@ BACKEND_REQUIRED_TOLERANCE = {"ssp4sim": 1e-4}
 class SimulationRequest:
     setup: SimulationSetup
     backend: str
+    executor: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "backend", self.backend.lower())
@@ -72,12 +73,15 @@ class SimulationRequest:
 
     def to_dict(self) -> dict[str, object]:
         run_dir = self.run_dir
-        return {
+        data = {
             "model": self.setup.model_name,
             "case": self.setup.case_name,
             "backend": self.backend,
             "setup_manifest": relative_path(run_dir, self.setup.manifest_path),
         }
+        if self.executor is not None:
+            data["executor"] = self.executor
+        return data
 
     @classmethod
     def from_manifest(cls, path: Path) -> "SimulationRequest":
@@ -87,6 +91,7 @@ class SimulationRequest:
         return cls(
             setup=setup,
             backend=payload["backend"],
+            executor=payload.get("executor"),
         )
 
 
@@ -161,6 +166,7 @@ def _simulation_spec(request: SimulationRequest, ssp: Path) -> SimulationSpec:
         fixed_step=False,
         validate_ssd=False,
         omsimulator_options=OMS_OPTIONS,
+        executor_method=request.executor or "jacobi",
     )
 
 

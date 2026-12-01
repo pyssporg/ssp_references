@@ -1,0 +1,18 @@
+{
+  "artifacts": [
+    "config.json",
+    "result.csv"
+  ],
+  "error": null,
+  "request": {
+    "backend": "ssp4sim",
+    "case": "seidel",
+    "executor": "seidel",
+    "model": "signal_delay_detector",
+    "setup_manifest": "../setup.json"
+  },
+  "result": "result.csv",
+  "runtime_s": 0.10289497100166045,
+  "status": "completed",
+  "tolerance": 0.0001
+}

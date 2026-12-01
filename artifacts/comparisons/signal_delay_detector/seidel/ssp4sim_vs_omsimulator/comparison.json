@@ -1,0 +1,38 @@
+{
+  "candidate_label": "omsimulator",
+  "gate": {
+    "reasons": [
+      "add.y: flat-signal (reference range=0; judged by max_abs_error)"
+    ],
+    "status": "pass"
+  },
+  "metrics": "metrics.csv",
+  "reference_label": "ssp4sim",
+  "request": {
+    "case": "seidel",
+    "runs": [
+      {
+        "backend": "ssp4sim",
+        "manifest": "../../../../simulation/signal_delay_detector/seidel/ssp4sim/simulation.json"
+      },
+      {
+        "backend": "omsimulator",
+        "manifest": "../../../../simulation/signal_delay_detector/seidel/omsimulator/simulation.json"
+      }
+    ]
+  },
+  "summary": {
+    "compared_signal_count": 4,
+    "max_abs_error": 1.0,
+    "max_rel_error": 0.6666666666666666,
+    "max_shift_abs_error": 0.0,
+    "max_signal_invariant_abs_error": 0.0,
+    "mean_abs_error": 0.0004995004995004995,
+    "min_coverage": 1.0,
+    "rmse": 0.01580348853102535,
+    "run_a_label": "ssp4sim",
+    "run_b_label": "omsimulator",
+    "signal_invariant_count": 0,
+    "time_points": 1001
+  }
+}

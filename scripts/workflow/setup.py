@@ -78,7 +78,7 @@ class SimulationSetup:
         analysis = read_analysis_descriptor(descriptor)
         layout = ArtifactLayout.from_model_root(
             spec.model_name,
-            analysis.analysis,
+            spec.case_name,
             spec.ssp_root,
             spec.analysis_root,
         )

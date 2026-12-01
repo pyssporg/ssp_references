@@ -6,10 +6,11 @@
   "request": {
     "backend": "omsimulator",
     "case": "baseline",
+    "executor": "jacobi",
     "model": "signal_delay_detector",
     "setup_manifest": "../setup.json"
   },
   "result": "result.csv",
-  "runtime_s": 0.013988532999064773,
+  "runtime_s": 0.01941408499260433,
   "status": "completed"
 }

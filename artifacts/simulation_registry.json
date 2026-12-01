@@ -133,7 +133,17 @@
           "backends": [
             "ssp4sim",
             "omsimulator"
-          ]
+          ],
+          "executor": "jacobi"
+        },
+        {
+          "name": "seidel",
+          "analysis": "baseline",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ],
+          "executor": "seidel"
         }
       ],
       "build": "model"

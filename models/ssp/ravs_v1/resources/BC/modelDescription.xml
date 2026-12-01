@@ -5,7 +5,7 @@
     <CoSimulation modelIdentifier="EmbraceBoundaryConditions"
         canHandleVariableCommunicationStepSize="true" />
     <ModelVariables>
-        <ScalarVariable name="csv_path" valueReference="0" variability="tunable"
+        <ScalarVariable name="csv_path" valueReference="0" variability="fixed"
             causality="parameter">
             <String start="data/CONOPS.csv" />
         </ScalarVariable>

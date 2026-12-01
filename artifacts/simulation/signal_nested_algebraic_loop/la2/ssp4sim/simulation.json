@@ -1,0 +1,24 @@
+{
+  "artifacts": [
+    "config.json",
+    "result.csv"
+  ],
+  "error": null,
+  "request": {
+    "backend": "ssp4sim",
+    "case": "la2",
+    "executor": "la2",
+    "executor_options": {
+      "la2": {
+        "iterations": 20,
+        "mode": "linear"
+      }
+    },
+    "model": "signal_nested_algebraic_loop",
+    "setup_manifest": "../setup.json"
+  },
+  "result": "result.csv",
+  "runtime_s": 0.33170127199264243,
+  "status": "completed",
+  "tolerance": 0.0001
+}

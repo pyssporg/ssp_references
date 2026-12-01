@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,6 +44,7 @@ class SimulationRequest:
     setup: SimulationSetup
     backend: str
     executor: str | None = None
+    executor_options: Mapping[str, object] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "backend", self.backend.lower())
@@ -81,6 +83,8 @@ class SimulationRequest:
         }
         if self.executor is not None:
             data["executor"] = self.executor
+        if self.executor_options is not None:
+            data["executor_options"] = dict(self.executor_options)
         return data
 
     @classmethod
@@ -92,6 +96,7 @@ class SimulationRequest:
             setup=setup,
             backend=payload["backend"],
             executor=payload.get("executor"),
+            executor_options=payload.get("executor_options"),
         )
 
 
@@ -167,6 +172,7 @@ def _simulation_spec(request: SimulationRequest, ssp: Path) -> SimulationSpec:
         validate_ssd=False,
         omsimulator_options=OMS_OPTIONS,
         executor_method=request.executor or "jacobi",
+        executor_options=request.executor_options,
     )
 
 

@@ -1,0 +1,32 @@
+{
+  "analysis": "baseline",
+  "analysis_root": "../../../analyses/signal_nested_algebraic_loop/baseline",
+  "backends": [
+    "ssp4sim",
+    "omsimulator"
+  ],
+  "case": "la2",
+  "compare_signals": [
+    "sine.y",
+    "add_outer.y",
+    "gain_outer.y",
+    "add_inner.y",
+    "gain_inner.y"
+  ],
+  "description": "Nested systems closing an algebraic loop around add and gain.",
+  "gate": {
+    "atol": 0.001,
+    "max_invariant_abs_error": 1e-08,
+    "rtol": 0.01
+  },
+  "model": "signal_nested_algebraic_loop",
+  "resources_dir": "../../../models/signal_nested_algebraic_loop/baseline/model/resources",
+  "root_system_name": "System",
+  "ssp_root": "../../../models/signal_nested_algebraic_loop/baseline/model",
+  "system_structure": "../../../models/signal_nested_algebraic_loop/baseline/model/SystemStructure.ssd",
+  "window": {
+    "interval": 0.001,
+    "start_time": 0.0,
+    "stop_time": 1.0
+  }
+}

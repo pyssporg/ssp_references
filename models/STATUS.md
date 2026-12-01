@@ -27,6 +27,7 @@ for the model.
 | signal_delay_detector / seidel | ok | ok | ok | - |
 | signal_algebraic_loop / baseline | ok | ok | ok | - |
 | signal_nested_algebraic_loop / baseline | ok | ok | ok | - |
+| signal_nested_algebraic_loop / la2 | ok | ok | ok | - |
 | signal_fanout_gain / baseline | ok | ok | ok | ok |
 | signal_sine_gain_add / baseline | ok | ok | ok | - |
 | signal_step_add / baseline | ok | ok | ok | - |
@@ -75,6 +76,7 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | signal_delay_detector / seidel | ssp4sim~omsimulator | pass |
 | signal_algebraic_loop / baseline | ssp4sim~omsimulator | pass |
 | signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator | fail |
+| signal_nested_algebraic_loop / la2 | ssp4sim~omsimulator | pass |
 | signal_fanout_gain / baseline | ssp4sim~omsimulator | pass |
 | signal_fanout_gain / baseline | ssp4sim~fmpy | pass |
 | signal_fanout_gain / baseline | omsimulator~fmpy | pass |
@@ -141,10 +143,10 @@ backend did not run. Cases without a registered reference have no row.
 | VanDerPol / baseline | fmpy~reference-me | not_evaluated |
 | GainOffset / baseline | omsimulator~reference-cs | pass |
 
-- 30 models, 39 registered cases
-- builds: 39/39 ok
-- simulations: 77 ok, 1 abort, 0 failed, 0 missing
-- result CSVs: 77/78 present
-- gates: 40 pass, 5 fail, 0 invalid, 0 not-evaluated, 0 missing
+- 30 models, 40 registered cases
+- builds: 40/40 ok
+- simulations: 79 ok, 1 abort, 0 failed, 0 missing
+- result CSVs: 79/80 present
+- gates: 41 pass, 5 fail, 0 invalid, 0 not-evaluated, 0 missing
 - references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
 - Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

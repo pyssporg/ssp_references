@@ -85,7 +85,10 @@ def main() -> int:
 
         for backend in backends:
             request = SimulationRequest(
-                setup=setup, backend=backend, executor=spec.executor
+                setup=setup,
+                backend=backend,
+                executor=spec.executor,
+                executor_options=spec.executor_options,
             )
             run = simulate_backend(request, expected_abort=backend in spec.expected_aborts)
             print(run.manifest_path)

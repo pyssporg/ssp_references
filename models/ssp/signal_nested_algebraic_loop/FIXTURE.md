@@ -71,6 +71,13 @@ This fixture is registered for simulation with the following backends:
 - The runtime runs the built SSP as-is; it does not inject a scenario.
 - Form: external target-named SSV, no mapping.
 
+## Engine-Specific Notes
+
+- `baseline` uses the default Jacobi executor and misses the registry gate on
+  the nested loop.
+- `la2` uses the loop-aware executor with `iterations=20`. It converges the
+  nested loop, agrees with OMSimulator within the gate, and passes.
+
 ## Packaging Notes
 
 - Exported model: `artifacts/models/signal_nested_algebraic_loop/baseline/model/`

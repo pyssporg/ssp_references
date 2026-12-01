@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Sequence
@@ -45,6 +46,7 @@ class RegistryCase:
     backends: tuple[str, ...]
     analysis: str | None = None
     executor: str | None = None
+    executor_options: Mapping[str, object] | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
     expected_aborts: tuple[str, ...] = ()
@@ -69,11 +71,15 @@ class RegistryCase:
             )
         analysis = data.get("analysis")
         executor = data.get("executor")
+        executor_options = data.get("executor_options")
+        if executor_options is not None and not isinstance(executor_options, Mapping):
+            raise TypeError("Registry case executor_options must be an object")
         return cls(
             name=str(data["name"]),
             backends=normalized_backends,
             analysis=str(analysis) if analysis is not None else None,
             executor=str(executor) if executor is not None else None,
+            executor_options=dict(executor_options) if executor_options is not None else None,
             reference_csvs=tuple(
                 RegistryReferenceCsv.from_dict(reference)
                 for reference in data.get("reference_csvs", [])
@@ -91,6 +97,8 @@ class RegistryCase:
             data["analysis"] = self.analysis
         if self.executor is not None:
             data["executor"] = self.executor
+        if self.executor_options is not None:
+            data["executor_options"] = dict(self.executor_options)
         if self.reference_csvs:
             data["reference_csvs"] = [reference.to_dict() for reference in self.reference_csvs]
         if self.gate != GateConfig():
@@ -146,6 +154,7 @@ class SimulationCaseSpec:
     backends: tuple[str, ...]
     compare_signals: tuple[str, ...]
     executor: str | None = None
+    executor_options: Mapping[str, object] | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
     gate: GateConfig = field(default_factory=GateConfig)
     expected_aborts: tuple[str, ...] = ()
@@ -245,6 +254,7 @@ class SimulationRegistry:
                         backends=selected_backends,
                         compare_signals=model.compare_signals,
                         executor=case.executor,
+                        executor_options=case.executor_options,
                         reference_csvs=case.reference_csvs,
                         gate=case.gate,
                         expected_aborts=tuple(

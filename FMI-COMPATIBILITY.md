@@ -19,8 +19,8 @@ corpus on a given engine.
 
 | Engine | Models | Cases | Ok | Missing | Abort | Ref ok | Ref fail | Ref N/E |
 |---|---|---|---|---|---|---|---|---|
-| ssp4sim | 28 | 37 | 37 | 0 | 0 | 3 | 0 | 3 |
-| omsimulator | 25 | 34 | 33 | 0 | 1 | 3 | 1 | 3 |
+| ssp4sim | 28 | 38 | 38 | 0 | 0 | 3 | 0 | 3 |
+| omsimulator | 25 | 35 | 34 | 0 | 1 | 3 | 1 | 3 |
 | fmpy | 5 | 7 | 7 | 0 | 0 | 2 | 0 | 2 |
 
 Engine-to-engine agreement, only where a comparison was recorded
@@ -28,7 +28,7 @@ Engine-to-engine agreement, only where a comparison was recorded
 
 | Pair | Pass | Fail | Invalid |
 |---|---|---|---|
-| ssp4sim ~ omsimulator | 26 | 5 | 0 |
+| ssp4sim ~ omsimulator | 27 | 5 | 0 |
 | ssp4sim ~ fmpy | 7 | 0 | 0 |
 | omsimulator ~ fmpy | 7 | 0 | 0 |
 

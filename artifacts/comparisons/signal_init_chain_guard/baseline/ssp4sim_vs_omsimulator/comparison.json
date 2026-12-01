@@ -1,0 +1,36 @@
+{
+  "candidate_label": "omsimulator",
+  "gate": {
+    "reasons": [],
+    "status": "pass"
+  },
+  "metrics": "metrics.csv",
+  "reference_label": "ssp4sim",
+  "request": {
+    "case": "baseline",
+    "runs": [
+      {
+        "backend": "ssp4sim",
+        "manifest": "../../../../simulation/signal_init_chain_guard/baseline/ssp4sim/simulation.json"
+      },
+      {
+        "backend": "omsimulator",
+        "manifest": "../../../../simulation/signal_init_chain_guard/baseline/omsimulator/simulation.json"
+      }
+    ]
+  },
+  "summary": {
+    "compared_signal_count": 3,
+    "max_abs_error": 0.0031420000000004222,
+    "max_rel_error": 0.00029923781024974473,
+    "max_shift_abs_error": 1.0263700000123777e-05,
+    "max_signal_invariant_abs_error": 0.0,
+    "mean_abs_error": 5.396058697994446e-06,
+    "min_coverage": 1.0,
+    "rmse": 8.006604512405517e-05,
+    "run_a_label": "ssp4sim",
+    "run_b_label": "omsimulator",
+    "signal_invariant_count": 0,
+    "time_points": 1001
+  }
+}

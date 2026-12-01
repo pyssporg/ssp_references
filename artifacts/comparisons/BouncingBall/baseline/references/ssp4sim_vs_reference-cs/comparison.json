@@ -15,12 +15,12 @@
   },
   "summary": {
     "compared_signal_count": 2,
-    "max_abs_error": 0.00981,
-    "max_rel_error": 0.002212389380530986,
+    "max_abs_error": 5.000000006250005e-07,
+    "max_rel_error": 5.000000006250005e-07,
     "max_shift_abs_error": 5.000000006250005e-07,
-    "mean_abs_error": 1.8166870082149183e-06,
+    "mean_abs_error": 1.8223182660878721e-07,
     "min_coverage": 1.0,
-    "rmse": 8.967421558169065e-05,
+    "rmse": 2.474097518436549e-07,
     "run_a_label": "reference-cs",
     "run_b_label": "ssp4sim",
     "time_points": 3001

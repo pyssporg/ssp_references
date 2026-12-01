@@ -30,9 +30,9 @@ for the model.
 | signal_sine_gain_add / baseline | ok | ok | ok | - |
 | signal_step_add / baseline | ok | ok | ok | - |
 | signal_step_gain / baseline | ok | ok | ok | ok |
-| signal_init_chain_guard / baseline | ok | abort | ok | - |
+| signal_init_chain_guard / baseline | ok | ok | ok | - |
 | signal_init_loop / baseline | ok | ok | ok | - |
-| signal_init_loop_guard / baseline | ok | abort | abort | - |
+| signal_init_loop_guard / baseline | ok | ok | abort | - |
 | signal_step_product / baseline | ok | ok | ok | ok |
 | signal_init_chain / baseline | ok | ok | ok | - |
 | Stair / baseline | ok | ok | ok | - |
@@ -81,13 +81,13 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | signal_step_gain / baseline | ssp4sim~omsimulator | pass |
 | signal_step_gain / baseline | ssp4sim~fmpy | pass |
 | signal_step_gain / baseline | omsimulator~fmpy | pass |
-| signal_init_chain_guard / baseline | - | - |
-| signal_init_loop / baseline | ssp4sim~omsimulator | fail |
+| signal_init_chain_guard / baseline | ssp4sim~omsimulator | pass |
+| signal_init_loop / baseline | ssp4sim~omsimulator | pass |
 | signal_init_loop_guard / baseline | - | - |
 | signal_step_product / baseline | ssp4sim~omsimulator | pass |
 | signal_step_product / baseline | ssp4sim~fmpy | pass |
 | signal_step_product / baseline | omsimulator~fmpy | pass |
-| signal_init_chain / baseline | ssp4sim~omsimulator | fail |
+| signal_init_chain / baseline | ssp4sim~omsimulator | pass |
 | Stair / baseline | ssp4sim~omsimulator | pass |
 | VanDerPol / baseline | ssp4sim~omsimulator | pass |
 | VanDerPol / baseline | ssp4sim~fmpy | pass |
@@ -141,8 +141,8 @@ backend did not run. Cases without a registered reference have no row.
 
 - 30 models, 38 registered cases
 - builds: 38/38 ok
-- simulations: 73 ok, 3 abort, 0 failed, 0 missing
-- result CSVs: 73/76 present
-- gates: 36 pass, 7 fail, 0 invalid, 0 not-evaluated, 0 missing
+- simulations: 75 ok, 1 abort, 0 failed, 0 missing
+- result CSVs: 75/76 present
+- gates: 39 pass, 5 fail, 0 invalid, 0 not-evaluated, 0 missing
 - references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
 - Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

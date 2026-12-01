@@ -265,9 +265,6 @@
           "backends": [
             "ssp4sim",
             "omsimulator"
-          ],
-          "expected_aborts": [
-            "ssp4sim"
           ]
         }
       ],
@@ -306,7 +303,6 @@
             "omsimulator"
           ],
           "expected_aborts": [
-            "ssp4sim",
             "omsimulator"
           ]
         }

@@ -1,7 +1,9 @@
 {
-  "artifacts": [],
-  "error": "ssp4sim failed with exit code 1:",
-  "expected": true,
+  "artifacts": [
+    "config.json",
+    "result.csv"
+  ],
+  "error": null,
   "request": {
     "backend": "ssp4sim",
     "case": "baseline",
@@ -9,7 +11,7 @@
     "setup_manifest": "../setup.json"
   },
   "result": "result.csv",
-  "runtime_s": null,
-  "status": "aborted",
+  "runtime_s": 0.10806127497926354,
+  "status": "completed",
   "tolerance": 0.0001
 }

@@ -57,21 +57,26 @@ values are the loop's unique positive fixed point:
 - `div.u = gain.y = 5*(sqrt(3)+1) ≈ 13.660254`
 - `gain.u = div.y = 10*(sqrt(3)-1) ≈ 7.320508`
 
-Reaching them requires iterating the loop — but every evaluation of
-`div` with its input still at the default start value (0.0) divides by
-zero. Both engines evaluate exactly that way during initialization:
+Reaching them requires iterating the loop. Any evaluation of `div` with
+its input still at the default start value (0.0) divides by zero; the
+OpenModelica runtime inside the FMU reports that natively
+(`division by zero at time 0, (a=100) / (b=0)`). The block also asserts
+`u > 1e-6` in its `initial equation` as a defensive guard with an
+explicit message.
+
+The assert is evaluated when the engine calls
+`fmi2ExitInitializationMode`. Consequences:
 
 - An engine that initializes components independently (no iteration)
-  evaluates `div` at `fmi2ExitInitializationMode` with `u = 0.0`.
-- An engine that iterates the loop Jacobi-style (evaluate all outputs
-  at current inputs, then set all inputs) evaluates `div`'s output
-  first, before any input has been set — with `u = 0.0`.
-
-The OpenModelica runtime inside the FMU guards the division natively
-(`division by zero at time 0, (a=100) / (b=0)`), and the block asserts
-`u > 1e-6` in its `initial equation` as a defensive guard with an
-explicit message. Either check rejects initialization with `fmi2Error`,
-and the engine must abort.
+  exits `div` with `u = 0.0`, the assert fails, and initialization is
+  rejected with `fmi2Error`.
+- An engine that iterates the loop Jacobi-style evaluates `div`'s
+  output before any input has been set (`u = 0.0`), so the runtime
+  reports the division and the FMU can reject initialization.
+- An engine that iterates Gauss-Seidel-style with `gain` first drives
+  `u` nonzero before `div` exits; the enter-time zero evaluation may
+  still happen (and be logged by the runtime), but the assert at exit
+  passes and initialization completes.
 
 ## Parameters
 
@@ -88,9 +93,11 @@ and the engine must abort.
   silently emitting inf/NaN trajectories.
 - Raise the bar beyond `signal_init_loop`: that fixture is the
   division-free cyclic loop omsimulator handles by iterating; this
-  fixture adds the division and requires loop-breaking propagation so
-  `div` never evaluates at the default zero. ssp4sim's default
-  `dependency` strategy clears it; omsimulator still rejects it.
+  fixture adds the division and requires a nonzero `div.u` before
+  `fmi2ExitInitializationMode`, not the absence of an enter-time zero
+  evaluation. ssp4sim's default `dependency` strategy iterates
+  `gain -> div` and clears it; omsimulator evaluates outputs
+  Jacobi-style and still rejects it.
 
 ## Expected Behavior
 

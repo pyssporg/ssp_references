@@ -54,10 +54,9 @@ SYSTEM_DEFINITION = SSP_ARCHITECTURE / "System.sysml"
 C_SOURCE = REPO_ROOT / "models" / "fmu" / "GainOffset" / "src" / "GainOffset.c"
 
 #: The member ``part def`` the FMU exports, and the GUID pyfmi_interfaces derives
-#: for it: ``uuid5(NAMESPACE_URL, "pyssp_sysml/Generator")`` (the namespace
-#: string is frozen from the former library name).
+#: for it: ``uuid5(NAMESPACE_URL, "Generator")`` from the exported model name.
 EXPORTED_MODEL = "Generator"
-EXPORTED_GUID = "{eca0627b-dad2-5d71-90b2-e450ef615122}"
+EXPORTED_GUID = "{7f7f9f83-5b79-5d59-8c71-aae84f8de4ac}"
 
 #: Emission identity and float form of the current generator.
 GENERATION_TOOL = "pyfmi_interfaces tooling"

@@ -65,20 +65,20 @@ the archive.
 ## Determinism
 
 `generation_time` is injected as `2026-01-01T00:00:00Z`, and the `guid` is the
-uuid5 derived from `pyssp_sysml/Generator`; `modelName` and `modelIdentifier`
-are both `"Generator"`. The definition records
+uuid5 derived from the exported model name `Generator`; `modelName` and
+`modelIdentifier` are both `"Generator"`. The definition records
 `generationTool="pyfmi_interfaces tooling"` and emits real starts in shortest
 form (`2`, `1`). Two consecutive rebuilds produce an identical definition set
 (headers and `modelDescription.xml`, `sha256sum` per file) and a byte-identical
 archive on the same toolchain.
 
-Producing packages: `pyfmi_interfaces 0.5.1`, `pyfmi_sysml 0.2.0`,
-`pycps_sysml 0.3.0`, `pyssp_standard 0.9.4.dev0`.
+Producing packages: `pyfmi_interfaces 0.6.0`, `pyfmi_sysml 0.2.0`,
+`pycps_sysml 0.4.0`, `pyssp_standard 0.9.4.dev0`.
 
 Recorded hashes with `gcc (Ubuntu 13.4.0-6ubuntu1~22~ppa2) 13.4.0`:
 
-- `Generator.fmu`: `11e8fe209ce62c43ca0eb46f7c0417316d27076ebd4d4b1b01af9351b16b7c65`
+- `Generator.fmu`: `90bfbe3b032a320eec6d4d86ef2a61e448500e23b0c46251e953943a1647bb12`
 - `Generator.so`: `cbe3e128eb676ba0518904096ec6d6b8c841f075ac1a471e46c7c85f0e416aa8`
-- `modelDescription.xml`: `19de66f098b3aa3f81c2a431d4037b6befe7418954ea9c75d16528ba65f21c2b`
-- `sources/GainOffset_Generator.h`: `6548f130bd5447f28c61692acc0e5d169c9a46d5aad7c23baf65a778ac1abe4b`
-- `sources/GainOffset_InterfaceCommon.h`: `3b5f7f1548352c5eac364fcb8006e52c017360cf179b5e1be8828e973cb67b96`
+- `modelDescription.xml`: `e42fd07252a093b06b01811b2ca9ed9d0edea3943e743d652a8946af38800cc1`
+- `sources/GainOffset_Generator.h`: `523ae42919fc3bd2778451e5ae36bab0659c548068a6970e9d439655dfccfda5`
+- `sources/GainOffset_InterfaceCommon.h`: `040ca49f9a62f3e46fa9ce197ee449612d6dc9d98bfd25b3c434d8799339ae9d`

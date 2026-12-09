@@ -3,9 +3,9 @@
 
 #include "GainOffset_InterfaceCommon.h"
 
-/* Generated interface for GainOffset.Generator. Do not edit manually. */
+/* Generated interface for Generator. Do not edit manually. */
 
-#define GAINOFFSET_GENERATOR_GUID "{eca0627b-dad2-5d71-90b2-e450ef615122}"
+#define GAINOFFSET_GENERATOR_GUID "{7f7f9f83-5b79-5d59-8c71-aae84f8de4ac}"
 
 typedef enum GainOffset_Generator_ValueReference {
   GAINOFFSET_GENERATOR_VR_GAIN = 0,
@@ -15,6 +15,20 @@ typedef enum GainOffset_Generator_ValueReference {
 } GainOffset_Generator_ValueReference;
 
 enum { GainOffset_Generator_VrCount = 4 };
+
+typedef struct GainOffset_Generator_VrInfo {
+  unsigned int value_reference;
+  GainOffset_DataType type;
+  bool writable;
+} GainOffset_Generator_VrInfo;
+
+static const GainOffset_Generator_VrInfo GainOffset_Generator_VR_INFO[] = {
+  {GAINOFFSET_GENERATOR_VR_GAIN, GAINOFFSET_DATA_REAL, true},
+  {GAINOFFSET_GENERATOR_VR_OFFSET, GAINOFFSET_DATA_REAL, true},
+  {GAINOFFSET_GENERATOR_VR_FREQUENCY, GAINOFFSET_DATA_REAL, true},
+  {GAINOFFSET_GENERATOR_VR_Y_VALUE, GAINOFFSET_DATA_REAL, false},
+};
+enum { GainOffset_Generator_VrInfoCount = 4 };
 
 #ifdef __cplusplus
 #include <string>
@@ -27,6 +41,7 @@ struct GainOffset_Generator_Instance {
   GainOffset_RealSignal y = {};
   /* Implementer-owned state; the runtime never reads or writes it. */
   void* user_data = nullptr;
+  void* runtime_context = nullptr;  /* Shell-owned; the runtime sets it, the model reads it. */
 };
 
 inline void GainOffset_Generator_initialize_vr_map(GainOffset_Generator_Instance* instance) {

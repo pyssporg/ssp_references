@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Generated from architecture package GainOffset. Do not edit manually. */
+/* Generated from interface package GainOffset. Do not edit manually. */
 
 typedef struct GainOffset_RealSignal {
   double value;

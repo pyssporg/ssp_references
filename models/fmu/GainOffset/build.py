@@ -58,18 +58,13 @@ def write_definition() -> tuple[tuple[Path, ...], Path]:
     headers = pyfmi_sysml.generate_c_headers(
         architecture, GENERATED_HEADER_DIR, composition=COMPONENT
     )
-    (description,) = pyfmi_sysml.generate_model_description(
+    (model_description,) = pyfmi_sysml.generate_model_description(
         architecture,
         BUILD_DIR,
         composition=COMPONENT,
         component=COMPONENT,
         generation_time=GENERATION_TIME,
     )
-    # The generator writes ``<output_dir>/<Component>/modelDescription.xml``;
-    # the build tree carries that file at the build root instead.
-    model_description = BUILD_DIR / "modelDescription.xml"
-    description.replace(model_description)
-    description.parent.rmdir()
     return tuple(headers), model_description
 
 

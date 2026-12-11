@@ -4,9 +4,9 @@
       "candidate_label": "omsimulator",
       "gate": {
         "reasons": [
-          "y: flat-signal (reference range=0; judged by max_abs_error)"
+          "y: degenerate-signal (reference range=0 <= 0)"
         ],
-        "status": "pass"
+        "status": "invalid"
       },
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
@@ -40,9 +40,9 @@
   "error": null,
   "gate": {
     "reasons": [
-      "y: flat-signal (reference range=0; judged by max_abs_error)"
+      "y: degenerate-signal (reference range=0 <= 0)"
     ],
-    "status": "pass"
+    "status": "invalid"
   },
   "request": {
     "case": "baseline",
@@ -62,7 +62,7 @@
   "summary": {
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "pass",
+    "gate_result": "invalid",
     "max_abs_error": 0.0,
     "max_rel_error": 0.0,
     "max_shift_abs_error": 0.0,

@@ -10,7 +10,7 @@
     "backend": "fmpy",
     "reference": "reference-cs",
     "reference_gate": true,
-    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/models/ssp/VanDerPol/references/VanDerPol-cs.csv",
+    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/models/ssp/VanDerPol/references/VanDerPol-cs.csv",
     "run_manifest": "../../../../../simulation/VanDerPol/baseline/fmpy/simulation.json"
   },
   "summary": {

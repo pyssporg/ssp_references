@@ -10,6 +10,6 @@
     "setup_manifest": "../setup.json"
   },
   "result": "result.csv",
-  "runtime_s": 0.006214010005351156,
+  "runtime_s": 0.005755887017585337,
   "status": "completed"
 }

@@ -10,7 +10,7 @@
     "backend": "omsimulator",
     "reference": "reference-me",
     "reference_gate": false,
-    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/models/ssp/BouncingBall/references/BouncingBall-me.csv",
+    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/models/ssp/BouncingBall/references/BouncingBall-me.csv",
     "run_manifest": "../../../../../simulation/BouncingBall/baseline/omsimulator/simulation.json"
   },
   "summary": {

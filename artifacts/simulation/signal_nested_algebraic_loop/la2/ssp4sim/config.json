@@ -1,13 +1,13 @@
 {
   "simulation": {
-    "ssp": "/tmp/pyssp_simulate_ssp__ymqdw4o/ssp",
+    "ssp": "/tmp/pyssp_simulate_ssp_ri5x6al2/ssp",
     "ssd": "SystemStructure.ssd",
     "start_time": 0.0,
     "stop_time": 1.0,
     "timestep": 0.001,
     "tolerance": 0.0001,
-    "realtime": false,
-    "working_dir": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim",
+    "speed": 0.0,
+    "working_dir": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim",
     "executor": {
       "method": "la2",
       "thread_pool_workers": 5,
@@ -29,10 +29,10 @@
       "enable": true,
       "wait_for": true,
       "interval": 0.001,
-      "result_file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/result.csv",
+      "result_file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/result.csv",
       "csv": {
         "enable": true,
-        "file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/result.csv",
+        "file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/result.csv",
         "interval": 0.001
       },
       "influx": {
@@ -40,7 +40,7 @@
       }
     },
     "log": {
-      "file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp4sim/resources/reference_ssp/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/ssp4sim.log",
+      "file": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/artifacts/simulation/signal_nested_algebraic_loop/la2/ssp4sim/ssp4sim.log",
       "level_terminal": "error",
       "level_file": "info",
       "level_json": "disable",

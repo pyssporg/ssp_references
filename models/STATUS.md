@@ -69,11 +69,11 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | Dahlquist / baseline | ssp4sim~omsimulator | pass |
 | Dahlquist / baseline | ssp4sim~fmpy | pass |
 | Dahlquist / baseline | omsimulator~fmpy | pass |
-| ravs_v1 / baseline | ssp4sim~omsimulator | fail |
+| ravs_v1 / baseline | ssp4sim~omsimulator | invalid |
 | ravs_v2 / baseline | - | - |
-| Resource / baseline | ssp4sim~omsimulator | pass |
+| Resource / baseline | ssp4sim~omsimulator | invalid |
 | signal_delay_detector / baseline | ssp4sim~omsimulator | fail |
-| signal_delay_detector / seidel | ssp4sim~omsimulator | pass |
+| signal_delay_detector / seidel | ssp4sim~omsimulator | invalid |
 | signal_algebraic_loop / baseline | ssp4sim~omsimulator | pass |
 | signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator | fail |
 | signal_nested_algebraic_loop / la2 | ssp4sim~omsimulator | pass |
@@ -86,7 +86,7 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | signal_step_gain / baseline | ssp4sim~fmpy | pass |
 | signal_step_gain / baseline | omsimulator~fmpy | pass |
 | signal_init_chain_guard / baseline | ssp4sim~omsimulator | pass |
-| signal_init_loop / baseline | ssp4sim~omsimulator | pass |
+| signal_init_loop / baseline | ssp4sim~omsimulator | invalid |
 | signal_init_loop_guard / baseline | - | - |
 | signal_step_product / baseline | ssp4sim~omsimulator | pass |
 | signal_step_product / baseline | ssp4sim~fmpy | pass |
@@ -147,6 +147,6 @@ backend did not run. Cases without a registered reference have no row.
 - builds: 40/40 ok
 - simulations: 79 ok, 1 abort, 0 failed, 0 missing
 - result CSVs: 79/80 present
-- gates: 41 pass, 5 fail, 0 invalid, 0 not-evaluated, 0 missing
+- gates: 38 pass, 4 fail, 4 invalid, 0 not-evaluated, 0 missing
 - references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
 - Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

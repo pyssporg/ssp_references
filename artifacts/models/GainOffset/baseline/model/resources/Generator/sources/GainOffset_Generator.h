@@ -35,9 +35,9 @@ enum { GainOffset_Generator_VrInfoCount = 4 };
 
 struct GainOffset_Generator_Instance {
   GainOffset_VrMapping vr_map[4] = {};
-  double gain = 2;
+  double gain = 2.0;
   double offset = 0.5;
-  double frequency = 1;
+  double frequency = 1.0;
   GainOffset_RealSignal y = {};
   /* Implementer-owned state; the runtime never reads or writes it. */
   void* user_data = nullptr;

@@ -28,7 +28,7 @@ Engine-to-engine agreement, only where a comparison was recorded
 
 | Pair | Pass | Fail | Invalid |
 |---|---|---|---|
-| ssp4sim ~ omsimulator | 27 | 5 | 0 |
+| ssp4sim ~ omsimulator | 24 | 4 | 4 |
 | ssp4sim ~ fmpy | 7 | 0 | 0 |
 | omsimulator ~ fmpy | 7 | 0 | 0 |
 

@@ -2,11 +2,11 @@
   "candidate_label": "omsimulator",
   "gate": {
     "reasons": [
-      "AdaptionUnit.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
+      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
       "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
-      "Atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)"
+      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
     ],
-    "status": "fail"
+    "status": "invalid"
   },
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",

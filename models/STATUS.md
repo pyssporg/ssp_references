@@ -45,8 +45,8 @@ for the model.
 | pyfmi_csv_source_sink / baseline | ok | ok | - | - |
 | scenario / baseline | ok | ok | - | - |
 | signal_parameter_inline_with_mapping / baseline | ok | ok | - | - |
-| signal_nested_pass_through / baseline | ok | ok | - | - |
-| signal_nested_external_bindings / baseline | ok | ok | - | - |
+| signal_nested_pass_through / baseline | ok | ok | ok | - |
+| signal_nested_external_bindings / baseline | ok | ok | ok | - |
 | variation_source_swap / step | ok | ok | ok | - |
 | variation_source_swap / sine | ok | ok | ok | - |
 | variation_attribute_set / nominal_k3 | ok | ok | ok | - |
@@ -58,6 +58,11 @@ for the model.
 | variation_conditional_excludes / step_high | ok | ok | ok | - |
 | variation_conditional_excludes / sine_baseline | ok | ok | ok | - |
 | GainOffset / baseline | ok | - | ok | - |
+| variation_nested / direct | ok | ok | ok | - |
+| variation_nested / nested_gain | ok | ok | ok | - |
+| variation_body_gain / one_stage | ok | ok | ok | - |
+| variation_body_gain / two_stages | ok | ok | ok | - |
+| signal_nested_parameter_bindings / baseline | ok | ok | ok | - |
 
 ## Gate verdicts
 
@@ -106,8 +111,8 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | pyfmi_csv_source_sink / baseline | - | - |
 | scenario / baseline | - | - |
 | signal_parameter_inline_with_mapping / baseline | - | - |
-| signal_nested_pass_through / baseline | - | - |
-| signal_nested_external_bindings / baseline | - | - |
+| signal_nested_pass_through / baseline | ssp4sim~omsimulator | invalid |
+| signal_nested_external_bindings / baseline | ssp4sim~omsimulator | pass |
 | variation_source_swap / step | ssp4sim~omsimulator | pass |
 | variation_source_swap / sine | ssp4sim~omsimulator | pass |
 | variation_attribute_set / nominal_k3 | ssp4sim~omsimulator | pass |
@@ -119,6 +124,11 @@ Engine-pair verdicts; `-` marks a case with no engine pair to compare.
 | variation_conditional_excludes / step_high | ssp4sim~omsimulator | pass |
 | variation_conditional_excludes / sine_baseline | ssp4sim~omsimulator | pass |
 | GainOffset / baseline | - | - |
+| variation_nested / direct | ssp4sim~omsimulator | fail |
+| variation_nested / nested_gain | ssp4sim~omsimulator | fail |
+| variation_body_gain / one_stage | ssp4sim~omsimulator | fail |
+| variation_body_gain / two_stages | ssp4sim~omsimulator | invalid |
+| signal_nested_parameter_bindings / baseline | ssp4sim~omsimulator | fail |
 
 Reference-baseline verdicts; `-` marks a registered reference whose
 backend did not run. Cases without a registered reference have no row.
@@ -143,10 +153,9 @@ backend did not run. Cases without a registered reference have no row.
 | VanDerPol / baseline | fmpy~reference-me | not_evaluated |
 | GainOffset / baseline | omsimulator~reference-cs | pass |
 
-- 30 models, 40 registered cases
-- builds: 40/40 ok
-- simulations: 79 ok, 1 abort, 0 failed, 0 missing
-- result CSVs: 79/80 present
-- gates: 38 pass, 4 fail, 4 invalid, 0 not-evaluated, 0 missing
+- 33 models, 45 registered cases
+- builds: 45/45 ok
+- simulations: 91 ok, 1 abort, 0 failed, 0 missing
+- result CSVs: 91/92 present
+- gates: 39 pass, 8 fail, 6 invalid, 0 not-evaluated, 0 missing
 - references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
-- Not registered: signal_nested_parameter_bindings, variation_body_gain, variation_nested

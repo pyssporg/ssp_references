@@ -515,7 +515,8 @@
         {
           "name": "baseline",
           "backends": [
-            "ssp4sim"
+            "ssp4sim",
+            "omsimulator"
           ]
         }
       ],
@@ -531,7 +532,8 @@
         {
           "name": "baseline",
           "backends": [
-            "ssp4sim"
+            "ssp4sim",
+            "omsimulator"
           ]
         }
       ],
@@ -672,6 +674,76 @@
               "label": "reference-cs",
               "path": "models/ssp/GainOffset/references/GainOffset-cs.csv"
             }
+          ]
+        }
+      ],
+      "build": "model"
+    },
+    {
+      "name": "variation_nested",
+      "compare_signals": [
+        "source.y",
+        "gain.y"
+      ],
+      "cases": [
+        {
+          "name": "direct",
+          "analysis": "direct",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ]
+        },
+        {
+          "name": "nested_gain",
+          "analysis": "nested_gain",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ]
+        }
+      ],
+      "build": "model"
+    },
+    {
+      "name": "variation_body_gain",
+      "compare_signals": [
+        "source.y",
+        "gain.y"
+      ],
+      "cases": [
+        {
+          "name": "one_stage",
+          "analysis": "one_stage",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ]
+        },
+        {
+          "name": "two_stages",
+          "analysis": "two_stages",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
+          ]
+        }
+      ],
+      "build": "model"
+    },
+    {
+      "name": "signal_nested_parameter_bindings",
+      "compare_signals": [
+        "step.y",
+        "add.y"
+      ],
+      "cases": [
+        {
+          "name": "baseline",
+          "analysis": "baseline",
+          "backends": [
+            "ssp4sim",
+            "omsimulator"
           ]
         }
       ],

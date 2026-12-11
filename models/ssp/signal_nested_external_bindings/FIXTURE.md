@@ -34,11 +34,12 @@ Modelica FMUs. Parameter form: external SSV+SSM binding on the nested system; st
 This fixture is registered for simulation with the following backends:
 
 - ssp4sim
+- omsimulator
 
-OMSimulator is not registered for this fixture: it fails to instantiate the
-stack's emitted content with the same duplicate root-scope connector it hits on
-`signal_nested_pass_through` (DD-014/DD-016). ssp4sim applies the inline
-component parameters correctly.
+OMSimulator failed to instantiate the stack's emitted content before 3.0.0 with
+the same duplicate root-scope connector it hit on `signal_nested_pass_through`
+(DD-014/DD-016). It now instantiates and runs the fixture on 3.0.0.post241, and
+the engine-pair gate passes.
 
 ## Structure
 

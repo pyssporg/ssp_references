@@ -34,10 +34,12 @@ Modelica FMUs. Parameter form: inline component parameters inside a nested syste
 This fixture is registered for simulation with the following backends:
 
 - ssp4sim
+- omsimulator
 
-OMSimulator is not registered for this fixture: it fails to instantiate the
-stack's emitted content (duplicate root-scope connector, DD-014/DD-015). ssp4sim
-applies the inline component parameters correctly.
+OMSimulator failed to instantiate the stack's emitted content before 3.0.0
+(duplicate root-scope connector, DD-014/DD-015). It now instantiates and runs the
+fixture on 3.0.0.post241. The engine-pair gate reports `invalid` because the
+fixture's step output is constant, so both trajectories are degenerate.
 
 ## Structure
 

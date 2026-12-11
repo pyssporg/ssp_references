@@ -28,14 +28,14 @@ One definition-level variation point, `PathChoice`, whose variants are bodies ra
 - Experiment: `startTime=0.0`, `stopTime=1.0`, `stepSize=0.001`.
 - Each analysis directory carries `ScenarioSet.ssv` and `<analysis>.ssm`; the build binds them into the exported SSP after `build_fixture`.
 - Artifacts: `artifacts/analyses/variation_body_gain/<analysis>/`; analyses are never exported as SSPs.
-- Registry: not registered. The engines disagree on this fixture, so there is no comparison gate or simulation evidence.
+- Registry: registered on ssp4sim and OMSimulator for `one_stage` and `two_stages`. OMSimulator now instantiates the synthesized `path` body. The engines still disagree on the `path.gain.k` mapping: `one_stage` fails on `gain.y`, and `two_stages` is `invalid` because ssp4sim's `gain.y` is degenerate.
 
 ## Strategy Role
 
 - Structural variation fixture: the selection replaces the usage type with a synthesized definition built from the selected body.
 - Build-level contract test: `tests/test_variation_cases.py` asserts per-analysis element trees, the packaged external SSV+SSM, and the `path.gain.k` mapping target.
 - Catches a body whose inner parts leak into another selection, lost boundary wiring, a stale packaged FMU, and a scenario packaged as an inline mapping.
-- Not registered; the packaging is asserted, the behavior is not.
+- Registered; the packaging and the engine disagreement are both recorded.
 
 ## Structure
 
@@ -52,12 +52,12 @@ One definition-level variation point, `PathChoice`, whose variants are bodies ra
 - Packaged set: `amplitude=1`, `f=1`, `offset=0`, `startTime=0.5`, `k=3`; `source.y = sin(2*pi*(t-0.5))` for `t >= 0.5`.
 - `one_stage` gives `path.y = 3*source.y`; `two_stages` gives `path.y = 3*source.y^2`.
 - There is no root output; the signals are `path.y` and the nested `gain.y`.
-- These are algebraic expectations only; no registry gate confirms them.
+- These are algebraic expectations; the registered gates fail or are invalid because the engines disagree on the mapping.
 
 ## Simulation Notes
 
-- Not registered: there is no simulation or comparison evidence for either analysis, and the engines disagree. ssp4sim does not apply the nested `path.gain.k` target, while OMSimulator applies `k` but loses the connection into the synthesized `path` subsystem.
-- The packaged `path.gain.k` mapping is not readable as intended by either engine, so neither selection's trajectories may be read as a pass; the fixtures document the engine behavior, not a working scenario.
+- Registered on ssp4sim and OMSimulator. The engines disagree: ssp4sim does not apply the nested `path.gain.k` target, while OMSimulator now instantiates the synthesized `path` subsystem and applies `k`. `one_stage` fails its gate on `gain.y`; `two_stages` is `invalid` because ssp4sim's `gain.y` is degenerate.
+- The packaged `path.gain.k` mapping is not read the same way by both engines, so neither selection's trajectories may be read as a pass; the fixture records the engine behavior, not a working scenario.
 
 ## Limitations
 

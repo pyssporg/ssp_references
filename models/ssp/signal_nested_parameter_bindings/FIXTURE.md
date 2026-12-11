@@ -33,7 +33,13 @@ Modelica FMUs. Parameter form: nested inline sets plus a root external SSV+SSM o
 
 This fixture is registered for simulation with the following backends:
 
-- Not registered in the simulation registry.
+- ssp4sim
+- omsimulator
+
+Both engines instantiate and run the fixture. The engine-pair gate fails on
+`add.y`: the engines disagree on the root external override into the nested
+target, so the intended precedence between the inline and external values is not
+confirmed.
 
 ## Structure
 

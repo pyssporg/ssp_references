@@ -30,7 +30,7 @@ Two levels of part variation around one fixed outer composition. The outer point
 - Experiment: `startTime=0.0`, `stopTime=1.0`, `stepSize=0.001`.
 - Each analysis directory carries `ScenarioSet.ssv` and `<analysis>.ssm`; the build binds them into the exported SSP after `build_fixture`.
 - Artifacts: `artifacts/analyses/variation_nested/<analysis>/`; analyses are never exported as SSPs.
-- Registry: not registered. OMSimulator cannot instantiate the inner subsystem, so there is no comparison evidence.
+- Registry: registered on ssp4sim and OMSimulator for `direct` and `nested_gain`. OMSimulator failed to instantiate the inner subsystem before 3.0.0 (`KeyError: 'System.path.inner_stage'`); it now runs both analyses on 3.0.0.post241. The engine-pair gates fail on `gain.y` (direct 3.0, nested_gain 5.0) because ssp4sim does not apply the nested `path.gain.k`/`path.inner_stage.gain.k` mapping while OMSimulator does.
 - `secondStage` is defined but no analysis selects it.
 
 ## Strategy Role
@@ -55,11 +55,11 @@ Two levels of part variation around one fixed outer composition. The outer point
 - Packaged set: `offset=0`, `startTime=0.5`, `gainK=3`, `stageK=5`; `source.y = sin(2*pi*(t-0.5))` for `t >= 0.5`.
 - `direct` gives `path.y = 3*source.y`; `nested_gain` gives `output_gain.y = 15*source.y` (inner gain `k=5`, output gain `k=3`).
 - The two analyses now differ in signal amplitude as well as structure.
-- No registry gate confirms either trajectory.
+- The registered gates fail on `gain.y`; the algebraic values above are the OMSimulator trajectory, not a cross-engine agreement.
 
 ## Simulation Notes
 
-- Not registered: there is no simulation or comparison evidence for either analysis. OMSimulator cannot instantiate a synthesized subsystem that itself contains a synthesized subsystem (`KeyError: 'System.path.inner_stage'`), so the registered engine cannot run the nested case; the missing gate must not be read as a pass.
+- Registered on ssp4sim and OMSimulator. OMSimulator now instantiates a synthesized subsystem that itself contains a synthesized subsystem; the earlier `KeyError: 'System.path.inner_stage'` no longer occurs on 3.0.0.post241. The gates fail because the engines disagree on the nested gain parameter mapping, not because a case is missing.
 
 ## Limitations
 

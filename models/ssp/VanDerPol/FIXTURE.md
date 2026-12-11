@@ -80,7 +80,7 @@ This fixture is registered for simulation with the following backends:
 - The baseline packages no scenario; the fast and slow analyses package
   `FastScenario` and `SlowScenario` as root external SSV+SSM bindings.
 - The runtime runs the built SSP as-is; it does not inject a scenario.
-- All registered backends agree within the gate tolerance on all three analyses.
+- All registered backends agree within the comparison criteria on all three analyses.
 
 ## Packaging Notes
 

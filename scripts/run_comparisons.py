@@ -47,8 +47,16 @@ def parse_args() -> argparse.Namespace:
         "--fail-on-gate",
         action="store_true",
         help=(
-            "Exit nonzero when any engine-to-engine or reference comparison "
-            "does not pass its gate (fail or invalid)."
+            "Exit nonzero when any trusted-reference gate fails or is invalid. "
+            "Engine-to-engine disagreement does not affect this exit status."
+        ),
+    )
+    parser.add_argument(
+        "--fail-on-disagreement",
+        action="store_true",
+        help=(
+            "Exit nonzero when any engine pair mismatches or is invalid. "
+            "This is an equality check, not a correctness gate."
         ),
     )
     return parser.parse_args()
@@ -65,6 +73,7 @@ def main() -> int:
         raise ValueError("No simulation cases matched the selected registry filters")
 
     skipped = 0
+    disagreements: list[str] = []
     gate_failures: list[str] = []
     for spec in specs:
         layout = spec.layout
@@ -110,11 +119,11 @@ def main() -> int:
                 print(comparison.manifest_path)
                 print(comparison.metrics_path)
             print(result.summary)
-            if result.gate.status in {"fail", "invalid"}:
-                gate_failures.extend(
+            if result.agreement.status in {"mismatch", "invalid"}:
+                disagreements.extend(
                     f"{spec.model_name}/{spec.case_name} engine pair "
-                    f"({result.gate.status}): {reason}"
-                    for reason in result.gate.reasons
+                    f"({result.agreement.status}): {reason}"
+                    for reason in result.agreement.reasons
                 )
         else:
             skipped += 1
@@ -136,12 +145,18 @@ def main() -> int:
 
     if skipped:
         print(f"Skipped {skipped} case(s) with fewer than two engine results")
+    if disagreements:
+        print("Engine disagreements (equality check, not correctness):")
+        for failure in disagreements:
+            print(f"  - {failure}")
     if gate_failures:
-        print("Gate failures and invalid comparisons:")
+        print("Reference gate failures:")
         for failure in gate_failures:
             print(f"  - {failure}")
-        if args.fail_on_gate:
-            return 1
+    if args.fail_on_gate and gate_failures:
+        return 1
+    if args.fail_on_disagreement and disagreements:
+        return 1
     return 0
 
 

@@ -1,0 +1,36 @@
+{
+  "agreement": {
+    "reasons": [],
+    "status": "match"
+  },
+  "candidate_label": "omsimulator",
+  "metrics": "metrics.csv",
+  "reference_label": "ssp4sim",
+  "request": {
+    "case": "baseline",
+    "runs": [
+      {
+        "backend": "ssp4sim",
+        "manifest": "../../../../simulation/GainOffset/baseline/ssp4sim/simulation.json"
+      },
+      {
+        "backend": "omsimulator",
+        "manifest": "../../../../simulation/GainOffset/baseline/omsimulator/simulation.json"
+      }
+    ]
+  },
+  "summary": {
+    "compared_signal_count": 1,
+    "max_abs_error": 4.985699999515703e-07,
+    "max_rel_error": 1.994279999806281e-07,
+    "max_shift_abs_error": 4.985699999515703e-07,
+    "max_signal_invariant_abs_error": 0.0,
+    "mean_abs_error": 2.402229549678655e-07,
+    "min_coverage": 1.0,
+    "rmse": 2.817394328384928e-07,
+    "run_a_label": "ssp4sim",
+    "run_b_label": "omsimulator",
+    "signal_invariant_count": 0,
+    "time_points": 1001
+  }
+}

@@ -7,7 +7,7 @@ stdlib-only (plus the repo-local :mod:`workflow.layout` and
 ``python3`` can answer it even when the pyssp/SysML stack is not installed.
 
 The registry schema is re-declared locally because :mod:`workflow.registry`
-imports :mod:`workflow.gate`, which imports the pyssp stack. This module reads
+imports :mod:`workflow.criteria`, which imports the pyssp stack. This module reads
 the same JSON with a stdlib-only view.
 """
 
@@ -64,8 +64,8 @@ class SimulationStatus:
 
 @dataclass(frozen=True)
 class EngineComparison:
-    reference: str
-    candidate: str
+    engine_a: str
+    engine_b: str
     manifest: Path
     status: str | None
     reasons: tuple[str, ...] = ()
@@ -264,15 +264,17 @@ def _simulation_status(
     )
 
 
-def _comparison_status(manifest: Path) -> tuple[str | None, tuple[str, ...]]:
+def _comparison_status(
+    manifest: Path, key: str
+) -> tuple[str | None, tuple[str, ...]]:
     if not manifest.is_file():
         return None, ()
     data = _read_json(manifest)
     if data is None:
         return None, ()
-    gate = data.get("gate") or {}
-    status = gate.get("status")
-    reasons = tuple(str(reason) for reason in gate.get("reasons", []))
+    verdict = data.get(key) or {}
+    status = verdict.get("status")
+    reasons = tuple(str(reason) for reason in verdict.get("reasons", []))
     return (str(status) if status is not None else "not_evaluated"), reasons
 
 
@@ -312,11 +314,11 @@ def _case_status(
     for index, reference in enumerate(ran):
         for candidate in ran[index + 1:]:
             manifest = layout.comparison_manifest_path(reference, candidate)
-            status, reasons = _comparison_status(manifest)
+            status, reasons = _comparison_status(manifest, "agreement")
             engine_comparisons.append(
                 EngineComparison(
-                    reference=reference,
-                    candidate=candidate,
+                    engine_a=reference,
+                    engine_b=candidate,
                     manifest=manifest,
                     status=status,
                     reasons=reasons,
@@ -330,7 +332,7 @@ def _case_status(
             manifest = layout.reference_comparison_manifest_path(
                 backend, reference.label
             )
-            status, reasons = _comparison_status(manifest)
+            status, reasons = _comparison_status(manifest, "gate")
             entries.append(
                 ReferenceComparison(
                     backend=backend,
@@ -349,7 +351,7 @@ def _case_status(
             engine_comparisons=tuple(
                 comparison
                 for comparison in engine_comparisons
-                if comparison.reference == backend
+                if comparison.engine_a == backend
             ),
             reference_comparisons=tuple(
                 reference_comparisons.get(backend, ())
@@ -373,8 +375,14 @@ def _summary(
     cases = [case for model in model_statuses for case in model.cases]
     simulations = {"ok": 0, "abort": 0, "failed": 0, "missing": 0}
     result_csvs = {"present": 0, "total": 0}
+    agreements = {
+        "match": 0,
+        "mismatch": 0,
+        "invalid": 0,
+        "not_evaluated": 0,
+        "missing": 0,
+    }
     gates = {"pass": 0, "fail": 0, "invalid": 0, "not_evaluated": 0, "missing": 0}
-    references = dict.fromkeys(gates, 0)
 
     for case in cases:
         for backend in case.backends:
@@ -384,9 +392,9 @@ def _summary(
                 if backend.simulation.result_csv_present:
                     result_csvs["present"] += 1
             for comparison in backend.engine_comparisons:
-                gates[comparison.status or "missing"] += 1
+                agreements[comparison.status or "missing"] += 1
             for comparison in backend.reference_comparisons:
-                references[comparison.status or "missing"] += 1
+                gates[comparison.status or "missing"] += 1
 
     return {
         "models": len(model_statuses),
@@ -397,8 +405,8 @@ def _summary(
         },
         "simulations": simulations,
         "result_csvs": result_csvs,
+        "agreements": agreements,
         "gates": gates,
-        "references": references,
         "unregistered_models": list(unregistered_models),
     }
 
@@ -469,7 +477,7 @@ def _display_rows(
                     for comparison in backend.engine_comparisons
                 ]
                 gates = ", ".join(
-                    f"{comparison.reference}~{comparison.candidate}="
+                    f"{comparison.engine_a}~{comparison.engine_b}="
                     f"{comparison.status or 'missing'}"
                     for comparison in entries
                 ) or "-"
@@ -539,18 +547,18 @@ def _print_table(
     )
     result_csvs = summary["result_csvs"]
     print(f"result CSVs: {result_csvs['present']}/{result_csvs['total']} present")
+    agreements = summary["agreements"]
+    print(
+        f"agreements: {agreements['match']} match, "
+        f"{agreements['mismatch']} mismatch, {agreements['invalid']} invalid, "
+        f"{agreements['not_evaluated']} not-evaluated, "
+        f"{agreements['missing']} missing"
+    )
     gates = summary["gates"]
     print(
         f"gates: {gates['pass']} pass, {gates['fail']} fail, "
         f"{gates['invalid']} invalid, {gates['not_evaluated']} not-evaluated, "
         f"{gates['missing']} missing"
-    )
-    references = summary["references"]
-    print(
-        f"references: {references['pass']} pass, {references['fail']} fail, "
-        f"{references['invalid']} invalid, "
-        f"{references['not_evaluated']} not-evaluated, "
-        f"{references['missing']} missing"
     )
     unregistered = summary["unregistered_models"]
     if unregistered:
@@ -560,7 +568,7 @@ def _print_table(
 def _verdict_rows(
     model_statuses: tuple[ModelStatus, ...],
 ) -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
-    """Gate tables as one row per comparison, so every verdict fits a column.
+    """Agreement and gate tables as one row per comparison.
 
     The wide two-column form put every engine pair and every reference verdict
     in one cell, which produced 285-character rows. One row per comparison
@@ -580,7 +588,7 @@ def _verdict_rows(
                 engine_rows.extend(
                     (
                         label,
-                        f"{comparison.reference}~{comparison.candidate}",
+                        f"{comparison.engine_a}~{comparison.engine_b}",
                         comparison.status or "missing",
                     )
                     for comparison in pairs
@@ -657,8 +665,8 @@ def _engine_rows(
                     refs[verdict] = refs.get(verdict, 0) + 1
                 for comparison in backend.engine_comparisons:
                     pair = pairs.setdefault(
-                        (comparison.reference, comparison.candidate),
-                        {"pass": 0, "fail": 0, "invalid": 0},
+                        (comparison.engine_a, comparison.engine_b),
+                        {"match": 0, "mismatch": 0, "invalid": 0},
                     )
                     verdict = comparison.status or "missing"
                     if verdict in pair:
@@ -684,8 +692,8 @@ def _engine_rows(
     pair_rows = [
         (
             f"{reference} ~ {candidate}",
-            verdicts["pass"],
-            verdicts["fail"],
+            verdicts["match"],
+            verdicts["mismatch"],
             verdicts["invalid"],
         )
         for (reference, candidate), verdicts in sorted(
@@ -722,11 +730,13 @@ def _print_compatibility(model_statuses: tuple[ModelStatus, ...]) -> None:
         [
             "",
             "Engine-to-engine agreement, only where a comparison was recorded",
-            "(reference ~ candidate):",
+            "(reference ~ candidate; match/mismatch is equality, not correctness):",
             "",
         ]
     )
-    lines.extend(_markdown_table(["Pair", "Pass", "Fail", "Invalid"], pair_rows))
+    lines.extend(
+        _markdown_table(["Pair", "Match", "Mismatch", "Invalid"], pair_rows)
+    )
     lines.extend(["", "<!-- END GENERATED ENGINE COMPATIBILITY -->"])
     print("\n".join(lines))
 
@@ -763,9 +773,9 @@ def _print_markdown(
         "declared expected abort, `failed` a recorded error, `missing` an absent",
         "artifact, and `-` means the engine is not",
         "registered for that case. A run can be `ok` on two engines and still",
-        "disagree: engine-to-engine agreement is the gate tables below. Gate verdicts",
-        "are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks",
-        "for the model.",
+        "disagree: engine-to-engine `match`/`mismatch` is an equality check, not a",
+        "correctness verdict. Only a trusted-reference `gate` pass/fail is evidence",
+        "about correctness; read both against the fixture's `FIXTURE.md`.",
         "",
         "## Engine runs",
         "",
@@ -779,11 +789,12 @@ def _print_markdown(
             ],
         )
     )
-    lines.extend(["", "## Gate verdicts", ""])
+    lines.extend(["", "## Engine agreement", ""])
     engine_rows, reference_rows = _verdict_rows(model_statuses)
     lines.extend(
         [
-            "Engine-pair verdicts; `-` marks a case with no engine pair to compare.",
+            "Engine-pair equality; `-` marks a case with no engine pair to compare.",
+            "`match`/`mismatch` says only whether the trajectories are equal.",
             "",
         ]
     )
@@ -791,7 +802,9 @@ def _print_markdown(
     lines.extend(
         [
             "",
-            "Reference-baseline verdicts; `-` marks a registered reference whose",
+            "## Reference gates",
+            "",
+            "Trusted-reference verdicts; `-` marks a registered reference whose",
             "backend did not run. Cases without a registered reference have no row.",
             "",
         ]
@@ -818,18 +831,18 @@ def _print_markdown(
     lines.append(
         f"- result CSVs: {result_csvs['present']}/{result_csvs['total']} present"
     )
+    agreements = summary["agreements"]
+    lines.append(
+        f"- agreements: {agreements['match']} match, "
+        f"{agreements['mismatch']} mismatch, {agreements['invalid']} invalid, "
+        f"{agreements['not_evaluated']} not-evaluated, "
+        f"{agreements['missing']} missing"
+    )
     gates = summary["gates"]
     lines.append(
         f"- gates: {gates['pass']} pass, {gates['fail']} fail, "
         f"{gates['invalid']} invalid, {gates['not_evaluated']} not-evaluated, "
         f"{gates['missing']} missing"
-    )
-    references = summary["references"]
-    lines.append(
-        f"- references: {references['pass']} pass, {references['fail']} fail, "
-        f"{references['invalid']} invalid, "
-        f"{references['not_evaluated']} not-evaluated, "
-        f"{references['missing']} missing"
     )
     unregistered = summary["unregistered_models"]
     if unregistered:
@@ -869,8 +882,8 @@ def _model_payload(model: ModelStatus, repo_root: Path) -> dict[str, object]:
                         },
                         "engine_comparisons": [
                             {
-                                "reference": comparison.reference,
-                                "candidate": comparison.candidate,
+                                "engine_a": comparison.engine_a,
+                                "engine_b": comparison.engine_b,
                                 "state": comparison.state,
                                 "status": comparison.status,
                                 "reasons": list(comparison.reasons),

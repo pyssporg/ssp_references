@@ -52,11 +52,11 @@ One definition-level variation point, `PathChoice`, whose variants are bodies ra
 - Packaged set: `amplitude=1`, `f=1`, `offset=0`, `startTime=0.5`, `k=3`; `source.y = sin(2*pi*(t-0.5))` for `t >= 0.5`.
 - `one_stage` gives `path.y = 3*source.y`; `two_stages` gives `path.y = 3*source.y^2`.
 - There is no root output; the signals are `path.y` and the nested `gain.y`.
-- These are algebraic expectations; the registered gates fail or are invalid because the engines disagree on the mapping.
+- These are algebraic expectations; the registered agreements mismatch or are invalid because the engines disagree on the mapping.
 
 ## Simulation Notes
 
-- Registered on ssp4sim and OMSimulator. The engines disagree: ssp4sim does not apply the nested `path.gain.k` target, while OMSimulator now instantiates the synthesized `path` subsystem and applies `k`. `one_stage` fails its gate on `gain.y`; `two_stages` is `invalid` because ssp4sim's `gain.y` is degenerate.
+- Registered on ssp4sim and OMSimulator. The engines disagree: ssp4sim does not apply the nested `path.gain.k` target, while OMSimulator now instantiates the synthesized `path` subsystem and applies `k`. `one_stage` mismatches on `gain.y`; `two_stages` is `invalid` because ssp4sim's `gain.y` is degenerate.
 - The packaged `path.gain.k` mapping is not read the same way by both engines, so neither selection's trajectories may be read as a pass; the fixture records the engine behavior, not a working scenario.
 
 ## Limitations

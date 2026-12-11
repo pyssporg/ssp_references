@@ -27,14 +27,15 @@ general-purpose simulation framework or a specification conformance suite.
 
 - SSP fixtures are reproducible: each model carries a documented build contract and
   explicit provenance so that rebuilding produces an identical artifact.
-- Engine comparison results are the primary quality gate: simulation output is judged
-  against trusted baselines and cross-engine references, not by qualitative assessment.
+- Engine-to-engine comparison establishes agreement: two backends either produce the
+  same trajectory within the comparison criteria or they do not. A match is not a
+  correctness claim.
 - Fixture provenance is explicit: every model records its origin, authorship, and
   modification chain so that the lineage of any fixture can be traced.
 - The build, simulate, and compare workflow is driven by shared entry points that
   enforce a consistent pipeline across all models.
-- Result trajectories against baselines determine correctness: comparison metrics,
-  not inspection or manual review, constitute the acceptance criteria.
+- A trusted reference trajectory is the correctness gate: result trajectories against
+  baselines, not cross-engine equality or manual review, are the acceptance criteria.
 
 ## Library Boundary Commitment
 

@@ -7,7 +7,7 @@ from typing import Sequence
 
 from utils.config import REPO_ROOT
 
-from .gate import GateConfig
+from .criteria import ComparisonCriteria
 from .io import read_json, write_json
 from .layout import ArtifactLayout
 
@@ -48,7 +48,7 @@ class RegistryCase:
     executor: str | None = None
     executor_options: Mapping[str, object] | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
-    gate: GateConfig = field(default_factory=GateConfig)
+    criteria: ComparisonCriteria = field(default_factory=ComparisonCriteria)
     expected_aborts: tuple[str, ...] = ()
 
     @classmethod
@@ -84,7 +84,7 @@ class RegistryCase:
                 RegistryReferenceCsv.from_dict(reference)
                 for reference in data.get("reference_csvs", [])
             ),
-            gate=GateConfig.from_dict(data.get("gate")),
+            criteria=ComparisonCriteria.from_dict(data.get("criteria")),
             expected_aborts=expected_aborts,
         )
 
@@ -101,8 +101,8 @@ class RegistryCase:
             data["executor_options"] = dict(self.executor_options)
         if self.reference_csvs:
             data["reference_csvs"] = [reference.to_dict() for reference in self.reference_csvs]
-        if self.gate != GateConfig():
-            data["gate"] = self.gate.to_dict()
+        if self.criteria != ComparisonCriteria():
+            data["criteria"] = self.criteria.to_dict()
         if self.expected_aborts:
             data["expected_aborts"] = list(self.expected_aborts)
         return data
@@ -156,7 +156,7 @@ class SimulationCaseSpec:
     executor: str | None = None
     executor_options: Mapping[str, object] | None = None
     reference_csvs: tuple[RegistryReferenceCsv, ...] = ()
-    gate: GateConfig = field(default_factory=GateConfig)
+    criteria: ComparisonCriteria = field(default_factory=ComparisonCriteria)
     expected_aborts: tuple[str, ...] = ()
     build_name: str | None = None
     analysis_name: str | None = None
@@ -256,7 +256,7 @@ class SimulationRegistry:
                         executor=case.executor,
                         executor_options=case.executor_options,
                         reference_csvs=case.reference_csvs,
-                        gate=case.gate,
+                        criteria=case.criteria,
                         expected_aborts=tuple(
                             backend
                             for backend in case.expected_aborts

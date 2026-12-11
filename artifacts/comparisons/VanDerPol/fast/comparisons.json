@@ -1,11 +1,15 @@
 {
+  "agreement": {
+    "reasons": [],
+    "status": "match"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [],
-        "status": "pass"
+        "status": "match"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -35,11 +39,11 @@
       }
     },
     {
-      "candidate_label": "fmpy",
-      "gate": {
+      "agreement": {
         "reasons": [],
-        "status": "pass"
+        "status": "match"
       },
+      "candidate_label": "fmpy",
       "manifest": "ssp4sim_vs_fmpy/comparison.json",
       "metrics": "ssp4sim_vs_fmpy/metrics.csv",
       "reference_label": "ssp4sim",
@@ -69,11 +73,11 @@
       }
     },
     {
-      "candidate_label": "fmpy",
-      "gate": {
+      "agreement": {
         "reasons": [],
-        "status": "pass"
+        "status": "match"
       },
+      "candidate_label": "fmpy",
       "manifest": "omsimulator_vs_fmpy/comparison.json",
       "metrics": "omsimulator_vs_fmpy/metrics.csv",
       "reference_label": "omsimulator",
@@ -104,10 +108,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [],
-    "status": "pass"
-  },
   "request": {
     "case": "fast",
     "model": "VanDerPol",
@@ -128,9 +128,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "match",
     "backend_count": 3,
     "comparison_count": 3,
-    "gate_result": "pass",
     "max_abs_error": 0.019999999999999966,
     "max_rel_error": 0.048934354019489895,
     "max_shift_abs_error": 4.98909999979702e-07,

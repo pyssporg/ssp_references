@@ -166,7 +166,7 @@ not regenerated against the dependency default.
   and now initializes independently changes the frontier values.
 - Silent convergence masking: the loop contracts geometrically, so only
   the start-time frontier exposes the difference.
-- Stored gate expectation: the independent-mode comparison fails on both
+- Stored agreement expectation: the independent-mode comparison mismatches on both
   signals; both engines now iterate during initialization.
 
 ## Simulation Notes

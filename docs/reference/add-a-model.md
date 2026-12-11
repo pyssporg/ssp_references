@@ -67,8 +67,9 @@ the loader is [`scripts/workflow/registry.py`](../../scripts/workflow/registry.p
 - `reference_csvs` paths are relative to the repository root. `gate` defaults
   to `true`; set it to `false` for a diagnostic baseline that must not affect
   the gate.
-- An optional case `gate` object overrides the default `atol`, `rtol`, and
-  `max_invariant_abs_error` policy.
+- An optional case `criteria` object overrides the default `atol`, `rtol`, and
+  `max_invariant_abs_error` policy. The same criteria apply to engine agreement
+  and to a reference gate.
 
 The registry is the exclusive source of truth for active model/analysis/backend
 combinations; it is not derived from the SSP directory tree.
@@ -122,7 +123,8 @@ more model names, and `run-all` builds every model. Simulation and comparison
 read the registry, so the name must be registered. Add `--case <case>` to
 narrow either command and `--backend <backend>` to narrow both; repeat either
 flag to select more than one. `run_comparisons.py --fail-on-gate` exits nonzero
-when a gate is `fail` or `invalid`.
+when a reference gate is `fail` or `invalid`; `--fail-on-disagreement` exits
+nonzero when an engine pair is `mismatch` or `invalid`.
 
 Build output lands in `artifacts/models/<model>/`, simulation in
 `artifacts/simulation/<model>/`, and comparisons in

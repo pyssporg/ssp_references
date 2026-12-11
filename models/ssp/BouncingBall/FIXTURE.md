@@ -69,7 +69,7 @@ This fixture is registered for simulation with the following backends:
 - The build packages no scenario; the FMU defaults apply.
 - The runtime runs the built SSP as-is; it does not inject a scenario.
 - OMSimulator is known to miss bounce events for this fixture, so the
-  engine-to-engine gate reports `fail`; that is expected and documented.
+  engine agreement reports `mismatch`; that is expected and documented.
 
 ## Packaging Notes
 

@@ -114,12 +114,14 @@ python3 scripts/run_comparisons.py
 python3 scripts/model_status.py
 ```
 
-Comparisons record gates without failing the command. To make a gate failure or
-an invalid comparison exit nonzero, use the same comparison entry point with the
-gate flag:
+Comparisons record verdicts without failing the command. Two flags separate the
+checks:
 
 ```bash
+# Reference gate only: a trusted baseline fails or is invalid.
 python3 scripts/run_comparisons.py --fail-on-gate
+# Engine equality only: two backends mismatch or the comparison is invalid.
+python3 scripts/run_comparisons.py --fail-on-disagreement
 ```
 
 For an audited, parallel campaign over the same entry points:
@@ -136,13 +138,17 @@ install; see [Environment](#environment) for the editable development variant.
 
 ## Read results
 
-Each engine-to-engine pair and each configured reference gets a gate verdict:
+Each engine pair gets an agreement verdict; each configured reference gets a
+gate verdict:
 
-- `pass` — every judged signal meets its `atol`/`rtol` and invariants hold.
-- `fail` — a signal or invariant misses its criterion.
-- `invalid` — no measurement supported a judgment; this is not a `fail`.
+- `match` — the two engines produce equal trajectories within `atol`/`rtol`.
+- `mismatch` — the engines differ. This is not a correctness judgment.
+- `pass` / `fail` — the run does or does not match the trusted reference.
+- `invalid` — no measurement supported a judgment; this is not a mismatch/fail.
 
-A verdict is evidence against a trusted baseline, not engine certification.
+An agreement verdict is not correctness evidence. Only a reference `pass` says
+the trajectory matches a trusted baseline; the repository does not certify
+either engine.
 Expected failure and guard models exist on purpose: their `FIXTURE.md` states the
 outcome to expect.
 

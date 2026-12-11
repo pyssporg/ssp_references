@@ -10,12 +10,12 @@
     "source.y",
     "gain.y"
   ],
-  "description": "Nested path with a Gain stage.",
-  "gate": {
+  "criteria": {
     "atol": 0.001,
     "max_invariant_abs_error": 1e-08,
     "rtol": 0.01
   },
+  "description": "Nested path with a Gain stage.",
   "model": "variation_nested",
   "resources_dir": "../../../models/variation_nested/nested_gain/model/resources",
   "root_system_name": "System",

@@ -1,13 +1,19 @@
 {
+  "agreement": {
+    "reasons": [
+      "y: degenerate-signal (reference range=0 <= 0)"
+    ],
+    "status": "invalid"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [
           "y: degenerate-signal (reference range=0 <= 0)"
         ],
         "status": "invalid"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -38,12 +44,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [
-      "y: degenerate-signal (reference range=0 <= 0)"
-    ],
-    "status": "invalid"
-  },
   "request": {
     "case": "baseline",
     "model": "Resource",
@@ -60,9 +60,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "invalid",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "invalid",
     "max_abs_error": 0.0,
     "max_rel_error": 0.0,
     "max_shift_abs_error": 0.0,

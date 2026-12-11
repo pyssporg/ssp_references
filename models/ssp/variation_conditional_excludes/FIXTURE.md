@@ -32,14 +32,14 @@ The `pyssp_sysml` adapter captures the SysML `constraint` and `assert` and evalu
 - Experiment: `startTime=0.0`, `stopTime=1.0`, `stepSize=0.001`.
 - Each built analysis carries `BaselineScenario.ssv` or `HighGainScenario.ssv` plus `<analysis>.ssm`; the build binds them into the exported SSP after `build_fixture`.
 - Artifacts: `artifacts/analyses/variation_conditional_excludes/<analysis>/`; analyses are never exported as SSPs.
-- Registry: the three legal analyses are registered on ssp4sim and OMSimulator, comparing `source.y` and `gain.y`; all three comparisons pass their gate.
+- Registry: the three legal analyses are registered on ssp4sim and OMSimulator, comparing `source.y` and `gain.y`; all three comparisons are `match`.
 
 ## Strategy Role
 
 - Isolates a condition that crosses from a structural point to an attribute point: the source choice narrows the legal scenario choices.
 - Build-level contract test: `tests/test_variation_cases.py` asserts the per-selection element tree, the packaged external SSV+SSM, the `gain.k` mapping target, and that the adapter reports `sine_high` as `violated`.
 - Catches a constraint bypass (the illegal branch building), a scenario that leaks into the wrong source selection, and a packaged SSV whose `k` came from the wrong variant.
-- Both the structural and the parameter side are registered in the cross-engine comparison gate.
+- Both the structural and the parameter side are registered in the cross-engine agreement.
 
 ## Structure
 
@@ -65,7 +65,7 @@ The `pyssp_sysml` adapter captures the SysML `constraint` and `assert` and evalu
 ## Simulation Notes
 
 - The registered compare signals are `source.y` and `gain.y`. `source.y` matches exactly across the engines in all three cases.
-- `gain.y` shows the known ssp4sim zero first sample: the raw max abs error is 3 for the baseline cases and 9 for `step_high`, because ssp4sim emits `gain.y = 0` at the first step while OMSimulator already reports the algebraic value. The gate accepts it as a first-sample lag; it is not a wrong `k`.
+- `gain.y` shows the known ssp4sim zero first sample: the raw max abs error is 3 for the baseline cases and 9 for `step_high`, because ssp4sim emits `gain.y = 0` at the first step while OMSimulator already reports the algebraic value. The criteria accept it as a first-sample lag; it is not a wrong `k`.
 - `sine_baseline` additionally has a shift-tolerant error of ~5e-7 on both signals, the usual sampling difference.
 
 ## Limitations

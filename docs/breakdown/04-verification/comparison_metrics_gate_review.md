@@ -53,18 +53,20 @@ The manifest also records the `gate` object with `status` and `reasons`.
 
 - `backend_count`, `comparison_count`.
 - `max_signal_invariant_abs_error` across pairs.
-- `gate_result`, the pessimistic combination of the pair verdicts.
+- `agreement_result`, the pessimistic combination of the pair verdicts.
 
 ---
 
-## 2. Gate Specification
+## 2. Criteria and Verdict Specification
 
-The gate is implemented in `scripts/workflow/gate.py`; judgment primitives come
-from `pyssp_vv.judge`.
+The criteria are implemented in `scripts/workflow/criteria.py`; judgment
+primitives come from `pyssp_vv.judge`. Engine pairs map the criteria outcome to
+`match`/`mismatch` in `scripts/workflow/agreement.py`; trusted references keep
+`pass`/`fail` as the gate.
 
 ### 2.1 Configuration
 
-`GateConfig` carries three values, frozen from the registry into `setup.json`:
+`ComparisonCriteria` carries three values, frozen from the registry into `setup.json`:
 
 - `atol = 1e-3`: absolute tolerance for trajectory comparison.
 - `rtol = 1e-2`: relative tolerance for trajectory comparison.
@@ -77,11 +79,12 @@ excluded at each series edge.
 
 ### 2.2 Verdicts
 
-- **`pass`:** every judged signal meets its criterion.
-- **`fail`:** at least one judged signal misses its criterion.
+- **`match` / `pass`:** every judged signal meets its criterion.
+- **`mismatch` / `fail`:** at least one judged signal misses its criterion.
 - **`invalid`:** nothing was measured, or a comparison is not fit to judge.
 - **`not_evaluated`:** no judgment ran.
-- **Combination:** `invalid` dominates `fail`; `fail` dominates `pass`.
+- **Combination:** `invalid` dominates `mismatch`/`fail`; `mismatch`/`fail`
+  dominates `match`/`pass`.
 
 Reasons are recorded as `signal: code (detail)` strings.
 
@@ -89,7 +92,7 @@ Reasons are recorded as `signal: code (detail)` strings.
 
 ## 3. Threshold Guidance
 
-- Trajectory thresholds come from the registry `gate` entry per case, never
+- Trajectory thresholds come from the registry `criteria` entry per case, never
   from the analysis descriptor.
 - Fixture classes differ: deterministic signal-propagation fixtures tolerate
   the least deviation, composite fixtures the most.

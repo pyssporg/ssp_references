@@ -23,11 +23,11 @@ from workflow.registry import (
     SimulationRegistry,
     load_registry,
 )
-from workflow.gate import (
-    GateConfig,
-    GateOutcome,
-    combine_gate_outcomes,
-    evaluate_gate,
+from workflow.criteria import (
+    ComparisonCriteria,
+    CriteriaOutcome,
+    combine_criteria_outcomes,
+    evaluate_criteria,
 )
 from workflow.reference import compare_reference, ReferenceComparisonRequest
 from workflow.setup import prepare_setup
@@ -475,10 +475,10 @@ def test_compare_runs_validates_signal_invariants(tmp_path: Path) -> None:
     comparison = compare_runs(ComparisonRequest(run_a=left_run, run_b=right_run))
 
     assert comparison.max_signal_invariant_abs_error == pytest.approx(0.0)
-    assert comparison.gate.status == "pass"
+    assert comparison.agreement.status == "match"
 
 
-def test_compare_runs_gate_fails_on_signal_invariant_violation(tmp_path: Path) -> None:
+def test_compare_runs_mismatch_on_signal_invariant_violation(tmp_path: Path) -> None:
     ssp_root, analysis_root = make_ssp_root(tmp_path, model_name="signal_step_gain")
     spec = SimulationCaseSpec(
         model_name="signal_step_gain",
@@ -516,14 +516,14 @@ def test_compare_runs_gate_fails_on_signal_invariant_violation(tmp_path: Path) -
 
     comparison = compare_runs(ComparisonRequest(run_a=left_run, run_b=right_run))
 
-    assert comparison.gate.status == "fail"
+    assert comparison.agreement.status == "mismatch"
     assert any(
         "gain.y = 3.0 * step.y" in reason
-        for reason in comparison.gate.reasons
+        for reason in comparison.agreement.reasons
     )
 
 
-def test_gate_keeps_invalid_distinct_from_failure() -> None:
+def test_criteria_keep_invalid_distinct_from_failure() -> None:
     metric = MetricRow(
         signal="signal",
         max_abs_error=0.0,
@@ -543,12 +543,12 @@ def test_gate_keeps_invalid_distinct_from_failure() -> None:
         normalised_max_abs_error=float("nan"),
     )
 
-    outcome = evaluate_gate([metric], gate=GateConfig(atol=0.1))
+    outcome = evaluate_criteria([metric], criteria=ComparisonCriteria(atol=0.1))
     assert outcome.status == "invalid"
     assert any("non-finite-metric" in reason for reason in outcome.reasons)
 
-    combined = combine_gate_outcomes(
-        (outcome, GateOutcome(status="fail", reasons=("failed",)))
+    combined = combine_criteria_outcomes(
+        (outcome, CriteriaOutcome(status="fail", reasons=("failed",)))
     )
     assert combined.status == "invalid"
 
@@ -585,7 +585,7 @@ def test_compare_run_batch_writes_results_for_multiple_backends(tmp_path: Path) 
     assert batch.manifest_path.exists()
     assert batch.summary["backend_count"] == 3
     assert batch.summary["comparison_count"] == 3
-    assert batch.summary["gate_result"] == "fail"
+    assert batch.summary["agreement_result"] == "mismatch"
     assert len(batch.comparisons) == 3
 
     loaded = ComparisonBatchRun.from_manifest(batch.manifest_path)
@@ -607,7 +607,7 @@ def test_compare_reference_writes_metrics_and_gate(tmp_path: Path) -> None:
         ssp_root=ssp_root,
         backends=("ssp4sim",),
         compare_signals=("x",),
-        gate=GateConfig(atol=0.1),
+        criteria=ComparisonCriteria(atol=0.1),
         analysis_name=ANALYSIS_NAME,
         analysis_root=analysis_root,
     )

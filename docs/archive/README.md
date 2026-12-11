@@ -13,6 +13,8 @@ Records live in the cold-storage archive; extract one with `pb archive read <ID>
 
 - **ADR-017** — FMI 2.0 Co-Simulation Only, Linux x86-64 Only · accepted · 2026-11-05 · `ADR-017`
   The FMI implementer emits FMI 2.0 co-simulation artifacts for 64-bit Linux; Model Exchange and FMI 3.0 stay out of scope.
+- **DD-024** — Engine Comparison Is Agreement; Only a Reference Is a Gate · accepted · 2026-12-11 · `DD-024`
+  Engine pairs record match/mismatch (equality), while a trusted reference alone records a pass/fail correctness gate.
 - **PD-001** — Comparison Methodology — Engine-to-Engine Only · accepted · 2026-10-22 · `PD-001`
   Comparison is pairwise engine-to-engine; no engine is the golden reference.
 - **PD-002** — Simulation Registry Is the Single Source of Truth · accepted · 2026-10-22 · `PD-002`
@@ -64,7 +66,7 @@ Records live in the cold-storage archive; extract one with `pb archive read <ID>
   The pinned `pyssp_standard` checkout is the organization's experimental fork, not the release line.
 - **ADR-013** — SysML Authors Structure and Experiment; pyssp_standard Applies Parameter Form · accepted · 2026-10-23 · `ADR-013`
   SysML defines wiring and the experiment; the fixture build applies the parameter form with pyssp_standard, including nested boundary wiring.
-- **ADR-014** — Experimental Fork Is Named pyssp_standard_exp Everywhere a Name Is Visible · accepted · 2026-11-04 · `ADR-014`
+- **ADR-014** — Experimental Fork Is Named experimental_pyssp_standard Everywhere a Name Is Visible · accepted · 2026-11-04 · `ADR-014`
   Checkout path and distribution name carry the `experimental_` marker; only the import package stays `pyssp_standard`.
 - **ADR-015** — SysML Stack Splits Into Dialect, SSP, and FMI Libraries · accepted · 2026-11-05 · `ADR-015`
   One dialect library serves two artifact libraries; pyssp_sysml2 and pyfmi_sysml2 are siblings and never import each other.
@@ -125,6 +127,10 @@ Records live in the cold-storage archive; extract one with `pb archive read <ID>
   Generated FMI definitions live under artifacts/build/; models/fmu keeps authored sources and the committed archive carries the definition.
 - **DD-020** — SysML-Authored FMU Owns Its Architecture; Build Runs FMU Before SSP · superseded · 2026-11-05 · `DD-020`
   FMU architecture holds only FMU definitions; the system fixture owns System/Analysis and links the FMU file; the build runs FMU before SSP.
+- **DD-022** — Re-register OMSimulator for Nested-System and Variation Cases · accepted · 2026-12-11 · `DD-022`
+  OMSimulator 3.0.0.post241 instantiates the nested-system and synthesized-body SSP shapes, so their cases list it again while the inline-mapping case stays ssp4sim-only.
+- **DD-023** — Register ssp4sim for ravs_v2 and GainOffset · accepted · 2026-12-11 · `DD-023`
+  ssp4sim 0.4.1 completes both formerly single-engine fixtures, so they list it; ravs_v2 omits fuel.pmh.p from comparison because ssp4sim exposes it as fuel.pmhn.p.
 
 ### Operation
 

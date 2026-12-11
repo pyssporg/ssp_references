@@ -1,14 +1,14 @@
 {
-  "candidate_label": "omsimulator",
-  "gate": {
+  "agreement": {
     "reasons": [
       "add_outer.y: criterion-exceeded (0.0313275 > 0.0309554 (max_abs_error))",
       "gain_outer.y: criterion-exceeded (0.00938457 > 0.00848884 (max_abs_error))",
       "add_inner.y: criterion-exceeded (0.0375029 > 0.0159745 (max_abs_error))",
       "gain_inner.y: criterion-exceeded (0.0218764 > 0.00848727 (max_abs_error))"
     ],
-    "status": "fail"
+    "status": "mismatch"
   },
+  "candidate_label": "omsimulator",
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",
   "request": {

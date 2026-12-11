@@ -263,18 +263,19 @@ python3 scripts/check_sysml_roundtrip.py \
 
 ## 6. VV Implications
 
-- **Pass/fail/invalid are first-class.** Every pair and reference comparison
-  records `gate.status` and reasons in its manifest. `invalid` means the
+- **Verdicts are first-class.** Every engine pair records `agreement.status`
+  (`match`/`mismatch`/`invalid`) and every reference comparison records
+  `gate.status` (`pass`/`fail`/`invalid`), with reasons. `invalid` means the
   comparison was not fit to judge; campaign exit codes do not collapse it into
-  `fail`.
+  `mismatch` or `fail`.
 - **Model and analysis evidence are separate.** The exported SSP checksum is part
   of provenance; the analysis scenario and experiment descriptor are run inputs.
   Neither is rewritten by simulation.
-- **Timing skew is handled explicitly.** The gate uses a ±2-sample
+- **Timing skew is handled explicitly.** The criteria use a ±2-sample
   shift-tolerant maximum error; raw pointwise `max_abs_error` remains in the
-  metrics for diagnosis. Startup/shutdown samples are excluded from the gate.
+  metrics for diagnosis. Startup/shutdown samples are excluded from the check.
 - **Reference baselines are gated only when appropriate.** Model-exchange
   references are retained as diagnostics and marked `"gate": false` in the
   registry because the fixtures run co-simulation.
-- **The registry remains authoritative.** Gate thresholds and reference
+- **The registry remains authoritative.** Comparison criteria and reference
   applicability are registry data, not inferred from directory names.

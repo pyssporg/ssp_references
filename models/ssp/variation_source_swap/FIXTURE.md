@@ -28,14 +28,14 @@ One definition-level variation point, `SourceChoice`, offers two source FMUs as 
 - Experiment: `startTime=0.0`, `stopTime=1.0`, `stepSize=0.001`.
 - Each analysis directory carries `ScenarioSet.ssv` and `<analysis>.ssm`; the build binds them into the exported SSP after `build_fixture`.
 - Artifacts: `artifacts/analyses/variation_source_swap/<analysis>/`; analyses are never exported as SSPs.
-- Registry: both `step` and `sine` are registered on ssp4sim and OMSimulator, comparing `source.y`; both comparisons pass their gate.
+- Registry: both `step` and `sine` are registered on ssp4sim and OMSimulator, comparing `source.y`; both comparisons are `match`.
 
 ## Strategy Role
 
 - Structural variation fixture: the selection retypes one part usage, swaps the packaged FMU, and resolves which scenario member the SSM targets.
 - Build-level contract test: `tests/test_variation_cases.py` asserts the element tree, the packaged FMU, the external SSV+SSM, and the variation-resolved mapping target per selection.
 - Catches a dropped selection, an unselected point that silently builds, a stale SSD, a missing selection record, and a scenario packaged as an inline mapping.
-- Both cases are registered in the cross-engine comparison gate; both comparisons currently pass.
+- Both cases are registered in the cross-engine agreement; both comparisons currently match.
 
 ## Structure
 
@@ -56,7 +56,7 @@ One definition-level variation point, `SourceChoice`, offers two source FMUs as 
 ## Simulation Notes
 
 - Both analyses run the built SSP as-is; the scenario is packaged, not injected.
-- The registered gate passes for both cases: `source.y` has a shift-tolerant max error of 0 for `step` and ~5e-7 for `sine`.
+- The registered agreement is `match` for both cases: `source.y` has a shift-tolerant max error of 0 for `step` and ~5e-7 for `sine`.
 
 ## Limitations
 

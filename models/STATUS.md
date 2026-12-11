@@ -10,9 +10,9 @@ snapshot, not a certification. `ok` is a recorded completed run, `abort` a
 declared expected abort, `failed` a recorded error, `missing` an absent
 artifact, and `-` means the engine is not
 registered for that case. A run can be `ok` on two engines and still
-disagree: engine-to-engine agreement is the gate tables below. Gate verdicts
-are evidence to read against the fixture's `FIXTURE.md`, not pass/fail marks
-for the model.
+disagree: engine-to-engine `match`/`mismatch` is an equality check, not a
+correctness verdict. Only a trusted-reference `gate` pass/fail is evidence
+about correctness; read both against the fixture's `FIXTURE.md`.
 
 ## Engine runs
 
@@ -21,7 +21,7 @@ for the model.
 | BouncingBall / baseline | ok | ok | ok | - |
 | Dahlquist / baseline | ok | ok | ok | ok |
 | ravs_v1 / baseline | ok | ok | ok | - |
-| ravs_v2 / baseline | ok | - | ok | - |
+| ravs_v2 / baseline | ok | ok | ok | - |
 | Resource / baseline | ok | ok | ok | - |
 | signal_delay_detector / baseline | ok | ok | ok | - |
 | signal_delay_detector / seidel | ok | ok | ok | - |
@@ -57,80 +57,83 @@ for the model.
 | variation_conditional_excludes / step_baseline | ok | ok | ok | - |
 | variation_conditional_excludes / step_high | ok | ok | ok | - |
 | variation_conditional_excludes / sine_baseline | ok | ok | ok | - |
-| GainOffset / baseline | ok | - | ok | - |
+| GainOffset / baseline | ok | ok | ok | - |
 | variation_nested / direct | ok | ok | ok | - |
 | variation_nested / nested_gain | ok | ok | ok | - |
 | variation_body_gain / one_stage | ok | ok | ok | - |
 | variation_body_gain / two_stages | ok | ok | ok | - |
 | signal_nested_parameter_bindings / baseline | ok | ok | ok | - |
 
-## Gate verdicts
+## Engine agreement
 
-Engine-pair verdicts; `-` marks a case with no engine pair to compare.
+Engine-pair equality; `-` marks a case with no engine pair to compare.
+`match`/`mismatch` says only whether the trajectories are equal.
 
 | Model / case | Pair | Verdict |
 |---|---|---|
-| BouncingBall / baseline | ssp4sim~omsimulator | fail |
-| Dahlquist / baseline | ssp4sim~omsimulator | pass |
-| Dahlquist / baseline | ssp4sim~fmpy | pass |
-| Dahlquist / baseline | omsimulator~fmpy | pass |
+| BouncingBall / baseline | ssp4sim~omsimulator | mismatch |
+| Dahlquist / baseline | ssp4sim~omsimulator | match |
+| Dahlquist / baseline | ssp4sim~fmpy | match |
+| Dahlquist / baseline | omsimulator~fmpy | match |
 | ravs_v1 / baseline | ssp4sim~omsimulator | invalid |
-| ravs_v2 / baseline | - | - |
+| ravs_v2 / baseline | ssp4sim~omsimulator | invalid |
 | Resource / baseline | ssp4sim~omsimulator | invalid |
-| signal_delay_detector / baseline | ssp4sim~omsimulator | fail |
+| signal_delay_detector / baseline | ssp4sim~omsimulator | mismatch |
 | signal_delay_detector / seidel | ssp4sim~omsimulator | invalid |
-| signal_algebraic_loop / baseline | ssp4sim~omsimulator | pass |
-| signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator | fail |
-| signal_nested_algebraic_loop / la2 | ssp4sim~omsimulator | pass |
-| signal_fanout_gain / baseline | ssp4sim~omsimulator | pass |
-| signal_fanout_gain / baseline | ssp4sim~fmpy | pass |
-| signal_fanout_gain / baseline | omsimulator~fmpy | pass |
-| signal_sine_gain_add / baseline | ssp4sim~omsimulator | pass |
-| signal_step_add / baseline | ssp4sim~omsimulator | pass |
-| signal_step_gain / baseline | ssp4sim~omsimulator | pass |
-| signal_step_gain / baseline | ssp4sim~fmpy | pass |
-| signal_step_gain / baseline | omsimulator~fmpy | pass |
-| signal_init_chain_guard / baseline | ssp4sim~omsimulator | pass |
+| signal_algebraic_loop / baseline | ssp4sim~omsimulator | match |
+| signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator | mismatch |
+| signal_nested_algebraic_loop / la2 | ssp4sim~omsimulator | match |
+| signal_fanout_gain / baseline | ssp4sim~omsimulator | match |
+| signal_fanout_gain / baseline | ssp4sim~fmpy | match |
+| signal_fanout_gain / baseline | omsimulator~fmpy | match |
+| signal_sine_gain_add / baseline | ssp4sim~omsimulator | match |
+| signal_step_add / baseline | ssp4sim~omsimulator | match |
+| signal_step_gain / baseline | ssp4sim~omsimulator | match |
+| signal_step_gain / baseline | ssp4sim~fmpy | match |
+| signal_step_gain / baseline | omsimulator~fmpy | match |
+| signal_init_chain_guard / baseline | ssp4sim~omsimulator | match |
 | signal_init_loop / baseline | ssp4sim~omsimulator | invalid |
 | signal_init_loop_guard / baseline | - | - |
-| signal_step_product / baseline | ssp4sim~omsimulator | pass |
-| signal_step_product / baseline | ssp4sim~fmpy | pass |
-| signal_step_product / baseline | omsimulator~fmpy | pass |
-| signal_init_chain / baseline | ssp4sim~omsimulator | pass |
-| Stair / baseline | ssp4sim~omsimulator | pass |
-| VanDerPol / baseline | ssp4sim~omsimulator | pass |
-| VanDerPol / baseline | ssp4sim~fmpy | pass |
-| VanDerPol / baseline | omsimulator~fmpy | pass |
-| VanDerPol / fast | ssp4sim~omsimulator | pass |
-| VanDerPol / fast | ssp4sim~fmpy | pass |
-| VanDerPol / fast | omsimulator~fmpy | pass |
-| VanDerPol / slow | ssp4sim~omsimulator | pass |
-| VanDerPol / slow | ssp4sim~fmpy | pass |
-| VanDerPol / slow | omsimulator~fmpy | pass |
-| dcmotor / baseline | ssp4sim~omsimulator | fail |
+| signal_step_product / baseline | ssp4sim~omsimulator | match |
+| signal_step_product / baseline | ssp4sim~fmpy | match |
+| signal_step_product / baseline | omsimulator~fmpy | match |
+| signal_init_chain / baseline | ssp4sim~omsimulator | match |
+| Stair / baseline | ssp4sim~omsimulator | match |
+| VanDerPol / baseline | ssp4sim~omsimulator | match |
+| VanDerPol / baseline | ssp4sim~fmpy | match |
+| VanDerPol / baseline | omsimulator~fmpy | match |
+| VanDerPol / fast | ssp4sim~omsimulator | match |
+| VanDerPol / fast | ssp4sim~fmpy | match |
+| VanDerPol / fast | omsimulator~fmpy | match |
+| VanDerPol / slow | ssp4sim~omsimulator | match |
+| VanDerPol / slow | ssp4sim~fmpy | match |
+| VanDerPol / slow | omsimulator~fmpy | match |
+| dcmotor / baseline | ssp4sim~omsimulator | mismatch |
 | pyfmi_csv_source_sink / baseline | - | - |
 | scenario / baseline | - | - |
 | signal_parameter_inline_with_mapping / baseline | - | - |
 | signal_nested_pass_through / baseline | ssp4sim~omsimulator | invalid |
-| signal_nested_external_bindings / baseline | ssp4sim~omsimulator | pass |
-| variation_source_swap / step | ssp4sim~omsimulator | pass |
-| variation_source_swap / sine | ssp4sim~omsimulator | pass |
-| variation_attribute_set / nominal_k3 | ssp4sim~omsimulator | pass |
-| variation_attribute_set / boosted_k9 | ssp4sim~omsimulator | pass |
-| variation_conditional_requires / step_single | ssp4sim~omsimulator | pass |
-| variation_conditional_requires / step_two | ssp4sim~omsimulator | pass |
-| variation_conditional_requires / sine_single | ssp4sim~omsimulator | pass |
-| variation_conditional_excludes / step_baseline | ssp4sim~omsimulator | pass |
-| variation_conditional_excludes / step_high | ssp4sim~omsimulator | pass |
-| variation_conditional_excludes / sine_baseline | ssp4sim~omsimulator | pass |
-| GainOffset / baseline | - | - |
-| variation_nested / direct | ssp4sim~omsimulator | fail |
-| variation_nested / nested_gain | ssp4sim~omsimulator | fail |
-| variation_body_gain / one_stage | ssp4sim~omsimulator | fail |
+| signal_nested_external_bindings / baseline | ssp4sim~omsimulator | match |
+| variation_source_swap / step | ssp4sim~omsimulator | match |
+| variation_source_swap / sine | ssp4sim~omsimulator | match |
+| variation_attribute_set / nominal_k3 | ssp4sim~omsimulator | match |
+| variation_attribute_set / boosted_k9 | ssp4sim~omsimulator | match |
+| variation_conditional_requires / step_single | ssp4sim~omsimulator | match |
+| variation_conditional_requires / step_two | ssp4sim~omsimulator | match |
+| variation_conditional_requires / sine_single | ssp4sim~omsimulator | match |
+| variation_conditional_excludes / step_baseline | ssp4sim~omsimulator | match |
+| variation_conditional_excludes / step_high | ssp4sim~omsimulator | match |
+| variation_conditional_excludes / sine_baseline | ssp4sim~omsimulator | match |
+| GainOffset / baseline | ssp4sim~omsimulator | match |
+| variation_nested / direct | ssp4sim~omsimulator | mismatch |
+| variation_nested / nested_gain | ssp4sim~omsimulator | mismatch |
+| variation_body_gain / one_stage | ssp4sim~omsimulator | mismatch |
 | variation_body_gain / two_stages | ssp4sim~omsimulator | invalid |
-| signal_nested_parameter_bindings / baseline | ssp4sim~omsimulator | fail |
+| signal_nested_parameter_bindings / baseline | ssp4sim~omsimulator | mismatch |
 
-Reference-baseline verdicts; `-` marks a registered reference whose
+## Reference gates
+
+Trusted-reference verdicts; `-` marks a registered reference whose
 backend did not run. Cases without a registered reference have no row.
 
 | Model / case | Backend~reference | Verdict |
@@ -151,11 +154,12 @@ backend did not run. Cases without a registered reference have no row.
 | VanDerPol / baseline | omsimulator~reference-me | not_evaluated |
 | VanDerPol / baseline | fmpy~reference-cs | pass |
 | VanDerPol / baseline | fmpy~reference-me | not_evaluated |
+| GainOffset / baseline | ssp4sim~reference-cs | pass |
 | GainOffset / baseline | omsimulator~reference-cs | pass |
 
 - 33 models, 45 registered cases
 - builds: 45/45 ok
-- simulations: 91 ok, 1 abort, 0 failed, 0 missing
-- result CSVs: 91/92 present
-- gates: 39 pass, 8 fail, 6 invalid, 0 not-evaluated, 0 missing
-- references: 8 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing
+- simulations: 93 ok, 1 abort, 0 failed, 0 missing
+- result CSVs: 93/94 present
+- agreements: 40 match, 8 mismatch, 7 invalid, 0 not-evaluated, 0 missing
+- gates: 9 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing

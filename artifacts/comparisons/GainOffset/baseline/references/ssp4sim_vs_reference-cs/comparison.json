@@ -1,0 +1,28 @@
+{
+  "candidate_label": "ssp4sim",
+  "gate": {
+    "reasons": [],
+    "status": "pass"
+  },
+  "metrics": "metrics.csv",
+  "reference_label": "reference-cs",
+  "request": {
+    "backend": "ssp4sim",
+    "reference": "reference-cs",
+    "reference_gate": true,
+    "reference_path": "/home/eriro/pwa/2_work/flight_sim/pyssp_dev/repos/ssp_references/models/ssp/GainOffset/references/GainOffset-cs.csv",
+    "run_manifest": "../../../../../simulation/GainOffset/baseline/ssp4sim/simulation.json"
+  },
+  "summary": {
+    "compared_signal_count": 1,
+    "max_abs_error": 4.985656321121468e-07,
+    "max_rel_error": 1.994262528448587e-07,
+    "max_shift_abs_error": 4.985656321121468e-07,
+    "mean_abs_error": 2.40222699084352e-07,
+    "min_coverage": 1.0,
+    "rmse": 2.8173910612159123e-07,
+    "run_a_label": "reference-cs",
+    "run_b_label": "ssp4sim",
+    "time_points": 1001
+  }
+}

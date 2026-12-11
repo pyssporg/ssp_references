@@ -13,7 +13,7 @@ from pathlib import Path
 from pyssp_workflow import compare
 from pyssp_vv.evidence import read_metric_csv
 
-from .gate import SHIFT_TOLERANCE_SAMPLES, GateOutcome, evaluate_gate
+from .criteria import SHIFT_TOLERANCE_SAMPLES, CriteriaOutcome, evaluate_criteria
 from .io import read_json, relative_path, resolve_path, write_json
 from .model_policy import signal_invariant_rows
 from .registry import RegistryReferenceCsv
@@ -85,7 +85,7 @@ class ReferenceComparisonRun:
 
     request: ReferenceComparisonRequest
     record: compare.ComparisonRecord
-    gate: GateOutcome = GateOutcome(status="not_evaluated")
+    gate: CriteriaOutcome = CriteriaOutcome(status="not_evaluated")
 
     @property
     def manifest_path(self) -> Path:
@@ -115,7 +115,7 @@ class ReferenceComparisonRun:
         return cls(
             request=ReferenceComparisonRequest.from_manifest(path),
             record=compare.ComparisonRecord.from_dict(data, base_dir=path.parent),
-            gate=GateOutcome.from_dict(data.get("gate")),
+            gate=CriteriaOutcome.from_dict(data.get("gate")),
         )
 
 
@@ -155,13 +155,13 @@ def compare_reference(request: ReferenceComparisonRequest) -> ReferenceCompariso
         root_system_name=setup.root_system_name,
     )
     gate = (
-        evaluate_gate(
+        evaluate_criteria(
             read_metric_csv(record.metrics_csv),
-            gate=setup.gate,
+            criteria=setup.criteria,
             invariant_rows=invariant_rows,
         )
         if request.gate_enabled
-        else GateOutcome(status="not_evaluated")
+        else CriteriaOutcome(status="not_evaluated")
     )
     run = ReferenceComparisonRun(request=request, record=record, gate=gate)
     run.write_manifest()

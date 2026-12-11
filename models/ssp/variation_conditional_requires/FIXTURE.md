@@ -31,14 +31,14 @@ The `pyssp_sysml` adapter captures the SysML `constraint` and `assert` and evalu
 - Experiment: `startTime=0.0`, `stopTime=1.0`, `stepSize=0.001`.
 - Each built analysis carries `ScenarioSet.ssv` and `<analysis>.ssm`; the build binds them into the exported SSP after `build_fixture`.
 - Artifacts: `artifacts/analyses/variation_conditional_requires/<analysis>/`; analyses are never exported as SSPs.
-- Registry: the three legal analyses are registered on ssp4sim and OMSimulator, comparing `source.y`; all three comparisons pass their gate.
+- Registry: the three legal analyses are registered on ssp4sim and OMSimulator, comparing `source.y`; all three comparisons are `match`.
 
 ## Strategy Role
 
 - Isolates a condition between two structural variation points: the source choice narrows the legal gain choices.
 - Build-level contract test: `tests/test_variation_cases.py` asserts the per-selection element tree, the packaged external SSV+SSM, the mapping targets, and that the adapter reports `sine_two` as `violated`.
 - Catches a constraint bypass (the illegal branch building), a rule that is only documented and never enforced, a source selection that silently changes the gain topology, and a two-stage gain that loses a stage parameter binding.
-- Both legal structural shapes are registered in the cross-engine comparison gate.
+- Both legal structural shapes are registered in the cross-engine agreement.
 
 ## Structure
 
@@ -62,7 +62,7 @@ The `pyssp_sysml` adapter captures the SysML `constraint` and `assert` and evalu
 
 ## Simulation Notes
 
-- The registered compare signal is `source.y` for all three legal cases. The source selection is therefore covered by the gate; the gain branch is covered by the structural tests and by the OMSimulator-only subsystem signal.
+- The registered compare signal is `source.y` for all three legal cases. The source selection is therefore covered by the agreement check; the gain branch is covered by the structural tests and by the OMSimulator-only subsystem signal.
 - `step_single` and `step_two` compare `source.y` with zero error. `sine_single` has a shift-tolerant max error of ~5e-7, the usual sampling difference between the engines.
 - ssp4sim exposes the two-stage branch only through the leaf signals `firstStage.y` and `secondStage.y`; it does not emit `gain.y` for a synthesized subsystem. This is why the registry does not compare `gain.y`.
 - The first-stage signal shows the known ssp4sim zero first sample: `firstStage.y` is 0 at the first step and 3 from the next step onward. It is a lag, not a wrong gain.

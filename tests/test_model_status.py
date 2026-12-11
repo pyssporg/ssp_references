@@ -70,7 +70,7 @@ def _write_registry(root: Path, models: list[dict]) -> Path:
 
 
 def _build_good(
-    root: Path, *, gate_status: str = "pass", write_results: bool = True
+    root: Path, *, agreement_status: str = "match", write_results: bool = True
 ) -> None:
     ssp_root = root / "artifacts" / "models" / "Good" / "baseline" / "model"
     _write_file(ssp_root / "SystemStructure.ssd")
@@ -100,7 +100,7 @@ def _build_good(
     comparison_root = root / "artifacts" / "comparisons" / "Good" / "baseline"
     _write_json(
         comparison_root / "ssp4sim_vs_omsimulator" / "comparison.json",
-        {"gate": {"status": gate_status, "reasons": []}},
+        {"agreement": {"status": agreement_status, "reasons": []}},
     )
     for backend in ("ssp4sim", "omsimulator"):
         _write_json(
@@ -112,8 +112,8 @@ def _build_good(
         )
 
 
-def _synthetic_repo(root: Path, *, gate_status: str = "pass") -> Path:
-    _build_good(root, gate_status=gate_status)
+def _synthetic_repo(root: Path, *, agreement_status: str = "match") -> Path:
+    _build_good(root, agreement_status=agreement_status)
     registry = _write_registry(root, [_good_model(), _unbuilt_model()])
     (root / "models" / "ssp" / "ghost").mkdir(parents=True, exist_ok=True)
     return registry
@@ -216,10 +216,10 @@ def test_states_summary_and_require_complete(tmp_path, capsys) -> None:
     }
     assert backends["ssp4sim"]["engine_comparisons"] == [
         {
-            "reference": "ssp4sim",
-            "candidate": "omsimulator",
+            "engine_a": "ssp4sim",
+            "engine_b": "omsimulator",
             "state": "ok",
-            "status": "pass",
+            "status": "match",
             "reasons": [],
             "manifest": (
                 "artifacts/comparisons/Good/baseline/"
@@ -255,14 +255,14 @@ def test_states_summary_and_require_complete(tmp_path, capsys) -> None:
     assert summary["builds"] == {"ok": 1, "total": 2}
     assert summary["simulations"] == {"ok": 2, "abort": 0, "failed": 0, "missing": 1}
     assert summary["result_csvs"] == {"present": 2, "total": 2}
-    assert summary["gates"] == {
-        "pass": 1,
-        "fail": 0,
+    assert summary["agreements"] == {
+        "match": 1,
+        "mismatch": 0,
         "invalid": 0,
         "not_evaluated": 0,
         "missing": 0,
     }
-    assert summary["references"] == {
+    assert summary["gates"] == {
         "pass": 0,
         "fail": 0,
         "invalid": 0,
@@ -272,20 +272,20 @@ def test_states_summary_and_require_complete(tmp_path, capsys) -> None:
     assert payload["unregistered_models"] == ["ghost"]
 
 
-def test_gate_fail_alone_is_not_incomplete(tmp_path, capsys) -> None:
-    _build_good(tmp_path, gate_status="fail")
+def test_agreement_mismatch_alone_is_not_incomplete(tmp_path, capsys) -> None:
+    _build_good(tmp_path, agreement_status="mismatch")
     registry = _write_registry(tmp_path, [_good_model()])
 
     assert main(["--registry", str(registry), "--require-complete", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
 
-    assert payload["summary"]["gates"]["fail"] == 1
-    assert payload["summary"]["gates"]["missing"] == 0
+    assert payload["summary"]["agreements"]["mismatch"] == 1
+    assert payload["summary"]["agreements"]["missing"] == 0
     assert (
         payload["models"][0]["cases"][0]["backends"][0]["engine_comparisons"][0][
             "status"
         ]
-        == "fail"
+        == "mismatch"
     )
 
 
@@ -440,7 +440,9 @@ def test_markdown_report_has_rows_and_gates(tmp_path, capsys) -> None:
     assert "python3 scripts/model_status.py --markdown > models/STATUS.md" in markdown
     assert "| Model / case | Build | ssp4sim | omsimulator |" in markdown
     assert "| Good / baseline | ok | ok | ok |" in markdown
-    assert "| Good / baseline | ssp4sim~omsimulator | pass |" in markdown
+    assert "## Engine agreement" in markdown
+    assert "## Reference gates" in markdown
+    assert "| Good / baseline | ssp4sim~omsimulator | match |" in markdown
     assert "| Good / baseline | ssp4sim~reference | not_evaluated |" in markdown
     assert "| Unbuilt / baseline | missing | missing | - |" in markdown
     assert "| Unbuilt / baseline | - | - |" in markdown

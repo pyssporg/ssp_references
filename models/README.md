@@ -17,7 +17,8 @@ fixture.
   expected behavior, and the failures the model is meant to catch. Read it
   before calling a failed run a regression.
 - **`STATUS.md`** (generated) is observed: the last build, each engine's run
-  (`ok`, `abort`, `failed`, `missing`), and the gate verdict for every case. The
+  (`ok`, `abort`, `failed`, `missing`), and the agreement/reference-gate verdict for
+  every case. The
   `Backends` column in the tables below is registration intent; STATUS reports
   observed state.
 - **Run one model:** the commands are in
@@ -45,7 +46,7 @@ Single-FMU SSPs for basic behavioral checks and smoke testing.
 | Dahlquist | ssp4sim, OMSimulator, FMPy | Smoke |
 | Stair | ssp4sim, OMSimulator | Smoke |
 | Resource | ssp4sim, OMSimulator | Smoke |
-| GainOffset | OMSimulator | Regression |
+| GainOffset | ssp4sim, OMSimulator | Regression |
 
 - [BouncingBall](./ssp/BouncingBall/FIXTURE.md): Classic bouncing-ball
   simulation; simple continuous dynamics.
@@ -70,15 +71,15 @@ used as loop-resolution diagnostics, suitable for cross-engine comparison.
 | signal_step_gain | ssp4sim, OMSimulator, FMPy | Behavioral |
 | signal_algebraic_loop | ssp4sim, OMSimulator | Behavioral |
 | signal_nested_algebraic_loop | ssp4sim, OMSimulator | Behavioral |
-| signal_nested_parameter_bindings | Not registered | Behavioral |
+| signal_nested_parameter_bindings | ssp4sim, OMSimulator | Behavioral |
 | signal_step_add | ssp4sim, OMSimulator | Behavioral |
 | signal_fanout_gain | ssp4sim, OMSimulator, FMPy | Behavioral |
 | signal_sine_gain_add | ssp4sim, OMSimulator | Behavioral |
 | signal_step_product | ssp4sim, OMSimulator, FMPy | Behavioral |
 | signal_delay_detector | ssp4sim, OMSimulator | Behavioral |
 | signal_parameter_inline_with_mapping | ssp4sim | Behavioral |
-| signal_nested_pass_through | ssp4sim | Behavioral |
-| signal_nested_external_bindings | ssp4sim | Behavioral |
+| signal_nested_pass_through | ssp4sim, OMSimulator | Behavioral |
+| signal_nested_external_bindings | ssp4sim, OMSimulator | Behavioral |
 | signal_init_chain | ssp4sim, OMSimulator | Behavioral |
 | signal_init_chain_guard | ssp4sim, OMSimulator | Behavioral |
 | signal_init_loop | ssp4sim, OMSimulator | Behavioral |
@@ -135,7 +136,7 @@ Multi-component SSPs exercising realistic coupling and scheduling.
 |-------|----------|--------------|
 | dcmotor | ssp4sim, OMSimulator | Regression |
 | ravs_v1 | ssp4sim, OMSimulator | Regression |
-| ravs_v2 | OMSimulator | Regression |
+| ravs_v2 | ssp4sim, OMSimulator | Regression |
 
 - [dcmotor](./ssp/dcmotor/FIXTURE.md): DC motor model with electrical and
   mechanical subsystems.
@@ -154,9 +155,9 @@ SSPs that test specific packaging or runtime features.
 | pyfmi_csv_source_sink | ssp4sim | Behavioral |
 | scenario | ssp4sim | Behavioral |
 | variation_source_swap | ssp4sim, OMSimulator | Behavioral |
-| variation_body_gain | Not registered | Build-level |
+| variation_body_gain | ssp4sim, OMSimulator | Build-level |
 | variation_attribute_set | ssp4sim, OMSimulator | Behavioral |
-| variation_nested | Not registered | Build-level |
+| variation_nested | ssp4sim, OMSimulator | Build-level |
 | variation_conditional_requires | ssp4sim, OMSimulator | Behavioral |
 | variation_conditional_excludes | ssp4sim, OMSimulator | Behavioral |
 

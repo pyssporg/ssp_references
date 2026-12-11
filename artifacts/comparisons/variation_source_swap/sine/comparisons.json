@@ -1,11 +1,15 @@
 {
+  "agreement": {
+    "reasons": [],
+    "status": "match"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [],
-        "status": "pass"
+        "status": "match"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -36,10 +40,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [],
-    "status": "pass"
-  },
   "request": {
     "case": "sine",
     "model": "variation_source_swap",
@@ -56,9 +56,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "match",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "pass",
     "max_abs_error": 4.985699999515703e-07,
     "max_rel_error": 2.4928499997578513e-07,
     "max_shift_abs_error": 4.985699999515703e-07,

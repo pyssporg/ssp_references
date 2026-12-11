@@ -1,11 +1,11 @@
 {
-  "candidate_label": "omsimulator",
-  "gate": {
+  "agreement": {
     "reasons": [
       "gain.y: criterion-exceeded (3.00006 > 0.0310006 (max_abs_error))"
     ],
-    "status": "fail"
+    "status": "mismatch"
   },
+  "candidate_label": "omsimulator",
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",
   "request": {

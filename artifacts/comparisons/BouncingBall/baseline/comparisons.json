@@ -1,14 +1,21 @@
 {
+  "agreement": {
+    "reasons": [
+      "h: criterion-exceeded (43.0127 > 0.011 (max_abs_error))",
+      "v: criterion-exceeded (29.3908 > 0.0453412 (max_abs_error))"
+    ],
+    "status": "mismatch"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [
           "h: criterion-exceeded (43.0127 > 0.011 (max_abs_error))",
           "v: criterion-exceeded (29.3908 > 0.0453412 (max_abs_error))"
         ],
-        "status": "fail"
+        "status": "mismatch"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -39,13 +46,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [
-      "h: criterion-exceeded (43.0127 > 0.011 (max_abs_error))",
-      "v: criterion-exceeded (29.3908 > 0.0453412 (max_abs_error))"
-    ],
-    "status": "fail"
-  },
   "request": {
     "case": "baseline",
     "model": "BouncingBall",
@@ -62,9 +62,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "mismatch",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "fail",
     "max_abs_error": 43.130285,
     "max_rel_error": 43.130285,
     "max_shift_abs_error": 43.0126631,

@@ -1,6 +1,6 @@
 {
   "simulation": {
-    "ssp": "/tmp/pyssp_simulate_ssp_mnbo8hlr/ssp",
+    "ssp": "/tmp/pyssp_simulate_ssp_71d27e83/ssp",
     "ssd": "SystemStructure.ssd",
     "start_time": 0.0,
     "stop_time": 1.0,

@@ -93,4 +93,4 @@ def test_full_pipeline_build_simulate_compare(tmp_path: Path) -> None:
     # Comparison summary structure
     assert batch.summary["backend_count"] == 3
     assert batch.summary["comparison_count"] == 3
-    assert batch.summary["gate_result"] in {"pass", "fail"}
+    assert batch.summary["agreement_result"] in {"match", "mismatch"}

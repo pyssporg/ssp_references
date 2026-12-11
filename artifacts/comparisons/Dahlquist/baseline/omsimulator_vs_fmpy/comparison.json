@@ -1,9 +1,9 @@
 {
-  "candidate_label": "fmpy",
-  "gate": {
+  "agreement": {
     "reasons": [],
-    "status": "pass"
+    "status": "match"
   },
+  "candidate_label": "fmpy",
   "metrics": "metrics.csv",
   "reference_label": "omsimulator",
   "request": {

@@ -15,7 +15,7 @@ How claims about models, analyses, and backends are checked.
 - **EVAL-002** [Ecosystem Adoption Assessment](ecosystem_adoption_assessment.md) — Fit of pyssp_simulate, pyssp_sysml, pyssp_vv, and sequence_extensions to the fixture suite.
 - **EVAL-003** [Co-Simulation Fixture Mapping](co_simulation_fixture_mapping.md) — Fixture classes mapped to the test strategy and oracles.
 - **EVAL-004** [Backend Adapter Contract Review](backend_adapter_review.md) — Contract between the setup manifest, the local simulate wrapper, and the pyssp_simulate backends.
-- **EVAL-005** [Comparison Metrics Gate Review](comparison_metrics_gate_review.md) — Metric schema from pyssp_vv.evidence and the gate rules implemented in the local workflow.
+- **EVAL-005** [Comparison Metrics Gate Review](comparison_metrics_gate_review.md) — Metric schema from pyssp_vv.evidence and the criteria and gate rules implemented in the local workflow.
 - **EVAL-006** [Manifest Field Review](manifest_field_review.md) — Review of setup and run manifest fields.
 - **EVAL-007** [Simulation Registry Coverage Review](simulation_registry_coverage_review.md) — Audit of active model, analysis, and backend combinations.
 - **EVAL-008** [System Simulation Use-Case Coverage Analysis](use-case-coverage-analysis.md) — Coverage analysis of simulation use cases.

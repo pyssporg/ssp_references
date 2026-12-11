@@ -1,16 +1,25 @@
 {
+  "agreement": {
+    "reasons": [
+      "add_outer.y: criterion-exceeded (0.0313275 > 0.0309554 (max_abs_error))",
+      "gain_outer.y: criterion-exceeded (0.00938457 > 0.00848884 (max_abs_error))",
+      "add_inner.y: criterion-exceeded (0.0375029 > 0.0159745 (max_abs_error))",
+      "gain_inner.y: criterion-exceeded (0.0218764 > 0.00848727 (max_abs_error))"
+    ],
+    "status": "mismatch"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [
           "add_outer.y: criterion-exceeded (0.0313275 > 0.0309554 (max_abs_error))",
           "gain_outer.y: criterion-exceeded (0.00938457 > 0.00848884 (max_abs_error))",
           "add_inner.y: criterion-exceeded (0.0375029 > 0.0159745 (max_abs_error))",
           "gain_inner.y: criterion-exceeded (0.0218764 > 0.00848727 (max_abs_error))"
         ],
-        "status": "fail"
+        "status": "mismatch"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -41,15 +50,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [
-      "add_outer.y: criterion-exceeded (0.0313275 > 0.0309554 (max_abs_error))",
-      "gain_outer.y: criterion-exceeded (0.00938457 > 0.00848884 (max_abs_error))",
-      "add_inner.y: criterion-exceeded (0.0375029 > 0.0159745 (max_abs_error))",
-      "gain_inner.y: criterion-exceeded (0.0218764 > 0.00848727 (max_abs_error))"
-    ],
-    "status": "fail"
-  },
   "request": {
     "case": "baseline",
     "model": "signal_nested_algebraic_loop",
@@ -66,9 +66,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "mismatch",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "fail",
     "max_abs_error": 0.062171999999999894,
     "max_rel_error": 0.04151847068424139,
     "max_shift_abs_error": 0.03750285751000004,

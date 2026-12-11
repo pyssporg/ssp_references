@@ -1,8 +1,15 @@
 {
+  "agreement": {
+    "reasons": [
+      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
+      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
+    ],
+    "status": "invalid"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [
           "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
           "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
@@ -10,6 +17,7 @@
         ],
         "status": "invalid"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -40,14 +48,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [
-      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
-      "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
-      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
-    ],
-    "status": "invalid"
-  },
   "request": {
     "case": "baseline",
     "model": "ravs_v1",
@@ -64,9 +64,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "invalid",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "invalid",
     "max_abs_error": 16.910364329000004,
     "max_rel_error": 0.05425156933158837,
     "max_shift_abs_error": 13.114642517999982,

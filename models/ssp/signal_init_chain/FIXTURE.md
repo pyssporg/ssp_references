@@ -87,7 +87,7 @@ chain of three components.
 
 - sine.offset = 10.0, sine.amplitude = 0.5, sine.f = 1.0 (the frontier
   value at t=0 is the offset, since sin(0)=0, and the signal varies over the
-  window so gate comparisons are judgeable)
+  window so agreement comparisons are judgeable)
 - gain.k = 1.0 (pass-through)
 - add.k1 = 1.0, add.k2 = 0.0 (only u1 matters)
 
@@ -150,7 +150,7 @@ is independent-mode evidence and still fails on `add.y: criterion-exceeded
 - Initialization-order regressions in engines that order initialization.
 - Silent convergence masking: a chain of pass-throughs heals after one step,
   so only the frontier values reveal the initialization behavior.
-- Stored gate expectation: the independent-mode comparison fails on the
+- Stored agreement expectation: the independent-mode comparison mismatches on the
   downstream signals; both engines now propagate initialization-time data.
 
 ## Simulation Notes

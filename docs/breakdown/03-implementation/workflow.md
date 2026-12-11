@@ -81,10 +81,11 @@ status: current
   `pyssp_vv.evidence` owns the metric-row and summary schema;
   `pyssp_vv.judge` produces `pass`, `fail`, or `invalid`.
 - **Gate policy**: tolerances, `SHIFT_TOLERANCE_SAMPLES`, and the verdict
-  mapping live in `workflow/gate.py`.
+  mapping live in `workflow/criteria.py`; engine agreement maps the outcome to
+  `match`/`mismatch` in `workflow/agreement.py`.
 - **Figures**: `pyssp_vv.measure.build_figure_spec` describes a figure;
   `render_figure` draws it and imports matplotlib inside the function.
-- **Local code**: artifact layout, registry, gate, model policy, reference
+- **Local code**: artifact layout, registry, comparison criteria, agreement, model policy, reference
   CSVs, and fixture bodies stay in this repository. Generic engine, packaging,
   comparison, figure, and authoring code lives in the pyssp packages, installed
   from the tagged GitHub release wheel URLs in `requirements.txt` by default
@@ -100,7 +101,7 @@ status: current
   simulation nodes run without rewriting it, then compare through
   `sequence_extensions` nodes.
 - **Status snapshot**: `scripts/model_status.py` reports build, per-backend
-  simulation, and comparison-gate state from the registry and artifact
+  simulation, agreement, and reference-gate state from the registry and artifact
   manifests; it is stdlib-only and writes nothing.
 - **Registry**: a case names its `analysis` and `build`; the registry resolves
   `artifacts/models/<model>/<analysis>/<build>/`.

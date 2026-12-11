@@ -111,6 +111,7 @@ def compare_task(
     model: str,
     case: str,
     fail_on_gate: bool,
+    fail_on_disagreement: bool,
     *simulations: object,
 ) -> dict[str, object]:
     command = [
@@ -123,6 +124,8 @@ def compare_task(
     ]
     if fail_on_gate:
         command.append("--fail-on-gate")
+    if fail_on_disagreement:
+        command.append("--fail-on-disagreement")
     return _run(command)
 
 
@@ -147,6 +150,7 @@ def campaign(
     cases: tuple[str, ...] = (),
     *,
     fail_on_gate: bool = False,
+    fail_on_disagreement: bool = False,
     build: bool = True,
     registry_path: Path | None = None,
     workers: int | None = None,
@@ -184,6 +188,7 @@ def campaign(
                 spec.model_name,
                 spec.case_name,
                 fail_on_gate,
+                fail_on_disagreement,
                 *simulations,
             )
         )
@@ -198,6 +203,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", dest="models", action="append", default=[])
     parser.add_argument("--case", dest="cases", action="append", default=[])
     parser.add_argument("--fail-on-gate", action="store_true")
+    parser.add_argument("--fail-on-disagreement", action="store_true")
     parser.add_argument(
         "--no-build",
         action="store_true",
@@ -229,6 +235,7 @@ def main() -> int:
         tuple(args.models),
         tuple(args.cases),
         fail_on_gate=args.fail_on_gate,
+        fail_on_disagreement=args.fail_on_disagreement,
         build=not args.no_build,
         workers=workers,
         options=RunOptions(

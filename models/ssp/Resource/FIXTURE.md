@@ -64,7 +64,7 @@ This fixture is registered for simulation with the following backends:
 ## Simulation Notes
 
 - `y` is constant, so engine-to-engine comparison judges it with the flat
-  absolute-error criterion instead of an `invalid` gate. The gate passes when
+  absolute-error criterion instead of an `invalid` agreement. Agreement is `match` when
   both engines agree on the value (97).
 - The runtime runs the built SSP as-is; it does not inject a scenario.
 

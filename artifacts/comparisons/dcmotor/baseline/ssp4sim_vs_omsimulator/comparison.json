@@ -1,12 +1,12 @@
 {
-  "candidate_label": "omsimulator",
-  "gate": {
+  "agreement": {
     "reasons": [
       "SuT_emachine_model.M: criterion-exceeded (1.80949 > 0.0240676 (max_abs_error))",
       "SuT_edrive_mass.wB: criterion-exceeded (286.528 > 0.905745 (max_abs_error))"
     ],
-    "status": "fail"
+    "status": "mismatch"
   },
+  "candidate_label": "omsimulator",
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",
   "request": {

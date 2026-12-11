@@ -1,6 +1,5 @@
 {
-  "candidate_label": "omsimulator",
-  "gate": {
+  "agreement": {
     "reasons": [
       "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
       "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
@@ -8,6 +7,7 @@
     ],
     "status": "invalid"
   },
+  "candidate_label": "omsimulator",
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",
   "request": {

@@ -164,15 +164,17 @@ Reference comparisons are written under
 `artifacts/comparisons/<model_name>/<analysis_name>/references/<backend>_vs_<reference_label>/`.
 A batch-level comparison manifest is also written at
 `artifacts/comparisons/<model_name>/<analysis_name>/comparisons.json`. Every
-comparison manifest records a `gate` verdict and its reasons. The gate records
-`pass`, `fail`, or `invalid`; `invalid` means the comparison was not fit to
-judge.
+engine comparison manifest records an `agreement` verdict (`match`, `mismatch`,
+or `invalid`) and its reasons; an `invalid` comparison was not fit to judge.
+Reference comparisons record a `gate` verdict (`pass`, `fail`, or `invalid`),
+and only that gate judges correctness.
 
 **Entry point:** `scripts/run_comparisons.py` reads the registry, loads the
 setup and run manifests, and drives the comparison.
 `pyssp_workflow.compare.compare_csvs` composes each pair,
 `pyssp_vv.measure` produces the metrics, `pyssp_vv.judge` produces the verdict,
-the gate policy and tolerances live in `workflow/gate.py`, and model-specific
+the comparison criteria live in `workflow/criteria.py`, engine agreement maps
+them to `match`/`mismatch` in `workflow/agreement.py`, and model-specific
 signal invariants live in `workflow/model_policy.py`.
 
 **Invariant:** The compare stage does not re-run simulations, does not rebuild

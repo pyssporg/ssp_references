@@ -109,8 +109,11 @@ Wiring, including the nested `valve` connections, lives in
 - The eight FMUs exchange the D16 signal set over the source wiring.
 - The two parameter sets apply their values; they equal the FMU defaults, so
   trajectories are unchanged by parameter binding alone.
-- The `omsimulator` baseline completes with finite signals; a cross-engine
-  gate waits for a second backend that can load the `adaption` FMU.
+- Both `ssp4sim` and `omsimulator` complete the baseline with finite signals. The
+  engine agreement is `invalid`: the trajectories disagree on
+  `ecs_sw.TCoolingPack` (258.9), `adaption.sWsignals.TLiquid` (25.1),
+  `ecs_hw.LHexTout` (7.02), and `consumer.outletTemp` (3.18), and two signals are
+  degenerate on ssp4sim. A trusted reference is still missing.
 
 ## Main Failures This Catches
 
@@ -143,14 +146,14 @@ Wiring, including the nested `valve` connections, lives in
 values). It emits `fmi2GetRealOutputDerivatives` warnings from `fuel` at
 `t=0`; they do not affect the recorded signals.
 
-`ssp4sim` cannot run this fixture: it segfaults while instantiating
-`adaption`. The same crash reproduces on the unpacked source archive
-(`SystemStructure.ssd` plus the original `.fmu` files), so it is a property of
-the `AdaptionUnit` FMU and not of the SysML export. The registry therefore
-lists `omsimulator` only.
+`ssp4sim` also completes the baseline window on 0.4.1 (301 records, no non-finite
+values); the older segfault while instantiating `adaption` no longer reproduces.
+It does not expose `fuel.pmh.p` under that name (it emits `fuel.pmhn.p`), so the
+comparison list omits it. The remaining signals disagree strongly enough that the
+engine agreement is `invalid`, not a match.
 
-No trusted reference trajectory has been recorded yet. The first comparison
-run establishes it; until then the fixture has no cross-engine gate.
+No trusted reference trajectory has been recorded yet. The engine agreement
+records the disagreement but cannot establish which trajectory is correct.
 
 ## Typical Use
 

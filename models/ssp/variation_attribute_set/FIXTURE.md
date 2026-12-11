@@ -29,14 +29,14 @@ One attribute variation point, `ScenarioChoice`, over two complete parameter set
 - Each analysis directory carries its own SSV/SSM (`NominalK3.ssv`/`nominal_k3.ssm` or `BoostedK9.ssv`/`boosted_k9.ssm`); the build binds them into the exported SSP after `build_fixture`.
 - The exported SSD is identical across the two analyses apart from the binding: the packaged SSV selects `k=3.0` vs `k=9.0`.
 - Artifacts: `artifacts/analyses/variation_attribute_set/<analysis>/`; analyses are never exported as SSPs.
-- Registry: both `nominal_k3` and `boosted_k9` are registered on ssp4sim and OMSimulator, comparing `step.y` and `gain.y`; both comparisons pass their gate.
+- Registry: both `nominal_k3` and `boosted_k9` are registered on ssp4sim and OMSimulator, comparing `step.y` and `gain.y`; both comparisons are `match`.
 
 ## Strategy Role
 
 - Isolates attribute variation from structural variation.
 - Build-level contract test: the SSD must stay identical across selections except for the binding, while the packaged parameter values move from 3 to 9.
 - Catches selection leaking into topology, wrong parameter-set resolution, a scenario packaged as an inline mapping, and a missing `extra/org.pyssp/selection.json` record.
-- Both cases are registered in the cross-engine comparison gate; both comparisons currently pass.
+- Both cases are registered in the cross-engine agreement; both comparisons currently match.
 
 ## Structure
 
@@ -56,7 +56,7 @@ One attribute variation point, `ScenarioChoice`, over two complete parameter set
 ## Simulation Notes
 
 - Both cases run the built SSP as-is; the scenario is packaged, not injected.
-- The registered gate passes for both cases on the shift-tolerant metric (0 for `step.y` and `gain.y`). The raw `gain.y` max abs error equals `k` (3 on nominal, 9 on boosted) and comes from ssp4sim's zero first sample; it is a lag, not a k misapplication, and the gate accepts it.
+- The registered agreement is `match` for both cases on the shift-tolerant metric (0 for `step.y` and `gain.y`). The raw `gain.y` max abs error equals `k` (3 on nominal, 9 on boosted) and comes from ssp4sim's zero first sample; it is a lag, not a k misapplication, and the criteria accept it.
 
 ## Limitations
 

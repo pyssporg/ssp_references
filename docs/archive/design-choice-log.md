@@ -7,6 +7,9 @@ stream.
 
 | Date | ID | Decision | Layers | Status | Record |
 |---|---|---|---|---|---|
+| 2026-12-11 | DD-024 | Engine Comparison Is Agreement; Only a Reference Is a Gate | product | accepted | `DD-024` |
+| 2026-12-11 | DD-023 | Register ssp4sim for ravs_v2 and GainOffset | implementation | accepted | `DD-023` |
+| 2026-12-11 | DD-022 | Re-register OMSimulator for Nested-System and Variation Cases | implementation | accepted | `DD-022` |
 | 2026-11-19 | DEC-002 | Reference Aircraft Vehicle Systems (RAVS) — `refecs` Becomes `ravs` | architecture, verification | accepted | `DEC-002` |
 | 2026-11-19 | DEC-001 | Versioned RefECS Family — `embrace` Becomes `refecs_v1` | architecture, verification | accepted | `DEC-001` |
 | 2026-11-05 | DD-021 | FMU Marker Replaces the Composition Root; the System Includes the FMU Architecture | architecture, implementation | accepted | `DD-021` |
@@ -21,7 +24,7 @@ stream.
 | 2026-11-04 | OD-003 | No Local Wheelhouse | operation | accepted | `OD-003` |
 | 2026-11-04 | OD-002 | Self-Describing Wheels Install From GitHub Release Assets | operation | accepted | `OD-002` |
 | 2026-11-04 | OD-001 | Default Install Uses the Pinned Wheelhouse | operation | superseded | `OD-001` |
-| 2026-11-04 | ADR-014 | Experimental Fork Is Named pyssp_standard_exp Everywhere a Name Is Visible | architecture, operation | accepted | `ADR-014` |
+| 2026-11-04 | ADR-014 | Experimental Fork Is Named experimental_pyssp_standard Everywhere a Name Is Visible | architecture, operation | accepted | `ADR-014` |
 | 2026-10-30 | DD-017 | Large Fixture Architectures Split Along Section Boundaries | implementation | accepted | `DD-017` |
 | 2026-10-29 | DD-016 | Registry Application — Pass-Through OMSimulator Drop | implementation | accepted | `DD-016` |
 | 2026-10-29 | DD-015 | Registry Application — Pass-Through OMSimulator Drop | implementation | accepted | `DD-015` |

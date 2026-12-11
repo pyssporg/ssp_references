@@ -1,14 +1,21 @@
 {
+  "agreement": {
+    "reasons": [
+      "SuT_emachine_model.M: criterion-exceeded (1.80949 > 0.0240676 (max_abs_error))",
+      "SuT_edrive_mass.wB: criterion-exceeded (286.528 > 0.905745 (max_abs_error))"
+    ],
+    "status": "mismatch"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [
           "SuT_emachine_model.M: criterion-exceeded (1.80949 > 0.0240676 (max_abs_error))",
           "SuT_edrive_mass.wB: criterion-exceeded (286.528 > 0.905745 (max_abs_error))"
         ],
-        "status": "fail"
+        "status": "mismatch"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -39,13 +46,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [
-      "SuT_emachine_model.M: criterion-exceeded (1.80949 > 0.0240676 (max_abs_error))",
-      "SuT_edrive_mass.wB: criterion-exceeded (286.528 > 0.905745 (max_abs_error))"
-    ],
-    "status": "fail"
-  },
   "request": {
     "case": "baseline",
     "model": "dcmotor",
@@ -62,9 +62,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "mismatch",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "fail",
     "max_abs_error": 287.134474373,
     "max_rel_error": 3.1736525046799673,
     "max_shift_abs_error": 286.527582409,

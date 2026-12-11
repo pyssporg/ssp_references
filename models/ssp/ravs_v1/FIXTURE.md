@@ -91,7 +91,7 @@ Wiring and composition live in `architecture/04-structure.sysml`.
 
 - The six FMUs exchange the legacy signal set over the legacy wiring.
 - `pipeA.L` and `pipeB.L` receive the legacy mapped length value.
-- Engine-to-engine comparison stays within the registry gate.
+- Engine-to-engine comparison stays within the registry criteria.
 
 ## Main Failures This Catches
 
@@ -128,7 +128,7 @@ initial unknowns:
 - `--emitEvents=false`
 - `--inputExtrapolation=true`
 
-The engine pair `ssp4sim ~ omsimulator` does not pass its gate, and the verdict
+The engine pair `ssp4sim ~ omsimulator` does not match, and the agreement
 is expected rather than a defect in the fixture:
 
 - `Aircraft_State`, `Pamb`, and `TCoolingPack` are constant channels (input
@@ -150,7 +150,7 @@ is expected rather than a defect in the fixture:
 
 The legacy `embrace` comparison records the same startup-transient reasons, so
 this is not a regression from the rename. Use the pair to study loop-breaking
-behavior, not as an agreement gate.
+behavior, not as a correctness gate.
 
 ## Typical Use
 

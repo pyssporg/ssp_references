@@ -73,10 +73,10 @@ This fixture is registered for simulation with the following backends:
 
 ## Engine-Specific Notes
 
-- `baseline` uses the default Jacobi executor and misses the registry gate on
+- `baseline` uses the default Jacobi executor and mismatches under the registry criteria on
   the nested loop.
 - `la2` uses the loop-aware executor with `iterations=20`. It converges the
-  nested loop, agrees with OMSimulator within the gate, and passes.
+  nested loop, agrees with OMSimulator within the criteria, and matches.
 
 ## Packaging Notes
 

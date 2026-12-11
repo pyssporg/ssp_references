@@ -39,7 +39,7 @@ This fixture is registered for simulation with the following backends:
 OMSimulator failed to instantiate the stack's emitted content before 3.0.0 with
 the same duplicate root-scope connector it hit on `signal_nested_pass_through`
 (DD-014/DD-016). It now instantiates and runs the fixture on 3.0.0.post241, and
-the engine-pair gate passes.
+the engine agreement is `match`.
 
 ## Structure
 

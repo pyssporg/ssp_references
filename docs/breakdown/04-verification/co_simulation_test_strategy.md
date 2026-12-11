@@ -65,7 +65,7 @@ build joins them:
 Pilot status: the `signal_*` family is migrated to SysML authoring. Each fixture
 exports `System :> SspModel` to `artifacts/models/<model>/<analysis>/model/`,
 generates its analysis under `artifacts/analyses/<model>/<analysis>/`, and passes the
-registered engine gate. Parameter forms are preserved per fixture (`PD-007`).
+registered comparison criteria. Parameter forms are preserved per fixture (`PD-007`).
 
 A migrated fixture is verified in four steps:
 
@@ -74,8 +74,9 @@ A migrated fixture is verified in four steps:
 2. The `Analysis` generates scenario values and mappings with targets relative to
    the exported SSP root.
 3. All registered backends simulate the same exported SSP with the analysis
-   scenario and agree within the gate.
-4. The `pyssp_vv` verdict distinguishes `pass`, `fail`, and `invalid`.
+   scenario and agree within the criteria.
+4. Engine pairs distinguish `match`, `mismatch`, and `invalid`; a trusted
+   reference gate distinguishes `pass`, `fail`, and `invalid`.
 
 ## Test Levels
 
@@ -105,7 +106,8 @@ They should:
 - Compare the explicitly selected signal set for that model using metrics such
   as max absolute error, mean absolute error, and RMSE.
 
-This should be the main quality gate for the engine.
+This is an agreement check, not a correctness gate: it shows that two engines
+produce the same trajectory, not that the trajectory is right.
 
 ### 3. Regression Tests
 
@@ -258,7 +260,7 @@ Each test run should leave behind artifacts that are easy to inspect:
 - Summary JSON files with error metrics and test window metadata.
 
 This makes failures diagnosable and keeps the strategy useful for both automated
-gates and manual investigation.
+checks and manual investigation.
 
 ## Out Of Scope
 

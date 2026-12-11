@@ -8,7 +8,7 @@ from pyssp_workflow.analysis import read_analysis_descriptor
 
 from utils.domain import SimulationWindow
 
-from .gate import GateConfig
+from .criteria import ComparisonCriteria
 from .io import read_json, relative_path, resolve_path, write_json
 from .layout import ArtifactLayout
 from .registry import SimulationCaseSpec
@@ -40,7 +40,7 @@ class SimulationSetup:
     compare_signals: tuple[str, ...] = field(default_factory=tuple)
     root_system_name: str = ""
     description: str | None = None
-    gate: GateConfig = field(default_factory=GateConfig)
+    criteria: ComparisonCriteria = field(default_factory=ComparisonCriteria)
     analysis_name: str | None = None
     analysis_root: Path | None = None
 
@@ -93,7 +93,7 @@ class SimulationSetup:
             backends=spec.backends,
             compare_signals=spec.compare_signals,
             root_system_name=root_system_name,
-            gate=spec.gate,
+            criteria=spec.criteria,
             analysis_name=analysis.analysis,
             analysis_root=spec.analysis_root,
             description=analysis.description,
@@ -130,7 +130,7 @@ class SimulationSetup:
             compare_signals=tuple(str(signal).strip() for signal in compare_signals if str(signal).strip()),
             root_system_name=root_system_name,
             description=data.get("description"),
-            gate=GateConfig.from_dict(data.get("gate")),
+            criteria=ComparisonCriteria.from_dict(data.get("criteria") or data.get("gate")),
             analysis_name=data.get("analysis"),
             analysis_root=analysis_root,
         )
@@ -165,7 +165,7 @@ class SimulationSetup:
             "backends": list(self.backends),
             "compare_signals": list(self.compare_signals),
             "root_system_name": self.root_system_name,
-            "gate": self.gate.to_dict(),
+            "criteria": self.criteria.to_dict(),
             "system_structure": relative_path(manifest_root, self.layout.system_structure_path),
             "resources_dir": relative_path(manifest_root, self.layout.resources_dir),
         }

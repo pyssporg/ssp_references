@@ -116,8 +116,9 @@ trajectory difference is a pipeline defect, not a numerical one.
 - CoSimulation only; there is no Model Exchange binary (see ADR-017).
 - `canGetAndSetState` is not implemented, so OMSimulator logs that it uses an
   explicit master algorithm. This is expected.
-- Registered with backend `omsimulator` only; `ssp4sim` is not exercised by this
-  fixture.
+- Registered with backends `ssp4sim` and `omsimulator`. ssp4sim reproduces the
+  reference trajectory (`max_abs_error = 4.99e-7` over 1001 points) and agrees
+  with OMSimulator.
 
 ## Packaging Notes
 

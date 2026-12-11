@@ -1,8 +1,10 @@
-"""V&V judgment adapter over :mod:`pyssp_vv.judge`.
+"""Comparison-criteria adapter over :mod:`pyssp_vv.judge`.
 
 Measurement comes from ``pyssp_vv.measure``. This module keeps the repository
-policy inputs (tolerances, model invariants) and maps the resulting verdict back
-to the manifest shape. ``invalid`` is preserved as its own verdict.
+policy inputs (tolerances, model invariants) and maps the resulting measurement
+to the shared pass/fail/invalid vocabulary. It does not decide whether a match
+is *correct*: an engine pair and a trusted reference both measure against these
+same criteria, and the callers interpret the result differently.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ SHIFT_TOLERANCE_SAMPLES = 2
 
 
 @dataclass(frozen=True)
-class GateConfig:
+class ComparisonCriteria:
     """Tolerance policy for one comparison."""
 
     atol: float = 1e-3
@@ -34,7 +36,7 @@ class GateConfig:
     max_invariant_abs_error: float = 1e-8
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, object] | None) -> "GateConfig":
+    def from_dict(cls, data: Mapping[str, object] | None) -> "ComparisonCriteria":
         if not data:
             return cls()
         return cls(
@@ -88,7 +90,7 @@ class GateConfig:
 
 
 @dataclass(frozen=True)
-class GateOutcome:
+class CriteriaOutcome:
     status: str
     reasons: tuple[str, ...] = ()
 
@@ -99,7 +101,7 @@ class GateOutcome:
         }
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, object] | None) -> "GateOutcome":
+    def from_dict(cls, data: Mapping[str, object] | None) -> "CriteriaOutcome":
         payload = data or {}
         return cls(
             status=str(payload.get("status", "not_evaluated")),
@@ -125,7 +127,7 @@ def _comparison_metric(row: MetricRow) -> _Metric:
     return _Metric(
         signal=row.signal,
         coverage=row.coverage,
-        # The gate uses the lag-tolerant error as its acceptance value.
+        # The criteria use the lag-tolerant error as the acceptance value.
         max_abs_error=row.max_shift_abs_error,
         mean_abs_error=row.mean_abs_error,
         rmse=row.rmse,
@@ -167,23 +169,23 @@ def _reason_text(item, reason) -> str:
     return f"{item.signal}: {reason.code}{detail}"
 
 
-def evaluate_gate(
+def evaluate_criteria(
     metrics: Iterable[MetricRow],
     *,
-    gate: GateConfig,
+    criteria: ComparisonCriteria,
     invariant_rows: Iterable[Mapping[str, object]] = (),
-) -> GateOutcome:
+) -> CriteriaOutcome:
     comparison_metrics = [_comparison_metric(row) for row in metrics]
     invariant_metrics = [_invariant_metric(row) for row in invariant_rows]
 
     judgments = []
     if comparison_metrics:
-        judgments.append(judge(comparison_metrics, gate.comparison_policy()))
+        judgments.append(judge(comparison_metrics, criteria.comparison_policy()))
     if invariant_metrics:
-        judgments.append(judge(invariant_metrics, gate.invariant_policy()))
+        judgments.append(judge(invariant_metrics, criteria.invariant_policy()))
 
     if not judgments:
-        return GateOutcome(
+        return CriteriaOutcome(
             status="invalid",
             reasons=("no-signals: nothing was measured",),
         )
@@ -195,12 +197,14 @@ def evaluate_gate(
         for reason in item.reasons
     )
     status = _verdict(judgment.verdict.value for judgment in judgments)
-    return GateOutcome(status=status, reasons=reasons)
+    return CriteriaOutcome(status=status, reasons=reasons)
 
 
-def combine_gate_outcomes(outcomes: Iterable[GateOutcome]) -> GateOutcome:
+def combine_criteria_outcomes(
+    outcomes: Iterable[CriteriaOutcome],
+) -> CriteriaOutcome:
     """Aggregate verdicts pessimistically: invalid dominates fail."""
     items = tuple(outcomes)
     status = _verdict(item.status for item in items)
     reasons = tuple(reason for item in items for reason in item.reasons)
-    return GateOutcome(status=status, reasons=reasons)
+    return CriteriaOutcome(status=status, reasons=reasons)

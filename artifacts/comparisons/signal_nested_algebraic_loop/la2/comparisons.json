@@ -1,11 +1,15 @@
 {
+  "agreement": {
+    "reasons": [],
+    "status": "match"
+  },
   "comparisons": [
     {
-      "candidate_label": "omsimulator",
-      "gate": {
+      "agreement": {
         "reasons": [],
-        "status": "pass"
+        "status": "match"
       },
+      "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
       "metrics": "ssp4sim_vs_omsimulator/metrics.csv",
       "reference_label": "ssp4sim",
@@ -36,10 +40,6 @@
     }
   ],
   "error": null,
-  "gate": {
-    "reasons": [],
-    "status": "pass"
-  },
   "request": {
     "case": "la2",
     "model": "signal_nested_algebraic_loop",
@@ -56,9 +56,9 @@
   },
   "status": "completed",
   "summary": {
+    "agreement_result": "match",
     "backend_count": 2,
     "comparison_count": 1,
-    "gate_result": "pass",
     "max_abs_error": 0.0061568146899997345,
     "max_rel_error": 0.004113344302251478,
     "max_shift_abs_error": 0.006126350849999795,

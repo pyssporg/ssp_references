@@ -1,0 +1,43 @@
+{
+  "agreement": {
+    "reasons": [
+      "adaption.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "adaption.sWsignals.TLiquid: criterion-exceeded (25.1017 > 3.23155 (max_abs_error))",
+      "atmos.Pamb: degenerate-signal (reference range=0 <= 0)",
+      "consumer.outletTemp: criterion-exceeded (3.18153 > 2.86386 (max_abs_error))",
+      "ecs_hw.LHexTout: criterion-exceeded (7.02391 > 2.98152 (max_abs_error))",
+      "ecs_sw.TCoolingPack: criterion-exceeded (258.934 > 5.131 (max_abs_error))"
+    ],
+    "status": "invalid"
+  },
+  "candidate_label": "omsimulator",
+  "metrics": "metrics.csv",
+  "reference_label": "ssp4sim",
+  "request": {
+    "case": "baseline",
+    "runs": [
+      {
+        "backend": "ssp4sim",
+        "manifest": "../../../../simulation/ravs_v2/baseline/ssp4sim/simulation.json"
+      },
+      {
+        "backend": "omsimulator",
+        "manifest": "../../../../simulation/ravs_v2/baseline/omsimulator/simulation.json"
+      }
+    ]
+  },
+  "summary": {
+    "compared_signal_count": 6,
+    "max_abs_error": 303.2160396955308,
+    "max_rel_error": 0.5910644048645824,
+    "max_shift_abs_error": 258.93440110925627,
+    "max_signal_invariant_abs_error": 0.0,
+    "mean_abs_error": 2.237449467392019,
+    "min_coverage": 1.0,
+    "rmse": 5.368962048510494,
+    "run_a_label": "ssp4sim",
+    "run_b_label": "omsimulator",
+    "signal_invariant_count": 0,
+    "time_points": 301
+  }
+}

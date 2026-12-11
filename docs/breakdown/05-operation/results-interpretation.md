@@ -85,10 +85,10 @@ exits nonzero when a build, run, or comparison artifact is missing; a matched
 
 A row shows a `BUILD` column (`ok`, `incomplete`, `missing`), one column per
 backend (`ok`, `abort`, `failed`, `missing`, or `-` when that engine is not
-registered for the case), an indented `gates:` line with
-`<engineA>~<engineB>=<pass|fail|invalid|missing>` per engine pair, and an
-indented `refs:` line for each configured reference baseline. The footer counts
-builds, simulations, and gate verdicts, prints a separate
+registered for the case), an indented `agreements:` line with
+`<engineA>~<engineB>=<match|mismatch|invalid|missing>` per engine pair, and an
+indented `refs:` line for each configured reference gate. The footer counts
+builds, simulations, agreements, and reference gates, prints a separate
 `result CSVs: N/M present` line, and lists `models/ssp/*` fixtures that are not
 in the registry.
 
@@ -109,22 +109,26 @@ artifacts and is not a certification. The generated
 [`models/STATUS.md`](../../../models/STATUS.md) is the repository's snapshot of
 this same state.
 
-## Gate Criteria
+## Criteria and Verdicts
 
-The gate records `pass`, `fail`, or `invalid` per pair and per reference
-comparison. `invalid` means the comparison was not fit to judge; it is not a
-`fail`.
+Both checks apply the same comparison criteria, but they answer different
+questions. An engine pair records `match`, `mismatch`, or `invalid`: equality
+within tolerance, not correctness. A trusted reference records `pass`, `fail`,
+or `invalid`: the only correctness gate. `invalid` means the comparison was not
+fit to judge; it is not a `fail`.
 
-- **Pass:** every judged signal meets `atol`/`rtol`; invariants hold.
-- **Fail:** a signal or invariant misses its criterion.
+- **Match / pass:** every judged signal meets `atol`/`rtol`; invariants hold.
+- **Mismatch / fail:** a signal or invariant misses its criterion.
 - **Invalid:** no measurement supported a judgment (no comparable samples,
   coverage below the minimum, non-finite reference range, or shift at the search
   boundary). A flat (constant) signal is judged with `flat_criterion`, not
   marked invalid.
-- **Tolerance source:** the registry `gate` entry, frozen into `setup.json`.
+- **Tolerance source:** the registry `criteria` entry, frozen into `setup.json`.
 
-`run_comparisons.py` records gates without failing; `--fail-on-gate` exits
-nonzero when any gate fails or is invalid. It skips a manifest whose status is
+`run_comparisons.py` records verdicts without failing; `--fail-on-gate` exits
+nonzero when a reference gate fails or is invalid, and
+`--fail-on-disagreement` exits nonzero when an engine pair mismatches or is
+invalid. It skips a manifest whose status is
 not `completed`, printing
 `Skipping aborted simulation for <model>/<case>: <backend>`; an aborted run
 contributes no engine pair or reference comparison.

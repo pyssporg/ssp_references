@@ -36,7 +36,7 @@ This fixture is registered for simulation with the following backends:
 - ssp4sim
 - omsimulator
 
-Both engines instantiate and run the fixture. The engine-pair gate fails on
+Both engines instantiate and run the fixture. The engine agreement is `mismatch` on
 `add.y`: the engines disagree on the root external override into the nested
 target, so the intended precedence between the inline and external values is not
 confirmed.

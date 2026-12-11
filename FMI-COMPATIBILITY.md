@@ -19,16 +19,16 @@ corpus on a given engine.
 
 | Engine | Models | Cases | Ok | Missing | Abort | Ref ok | Ref fail | Ref N/E |
 |---|---|---|---|---|---|---|---|---|
-| ssp4sim | 31 | 43 | 43 | 0 | 0 | 3 | 0 | 3 |
+| ssp4sim | 33 | 45 | 45 | 0 | 0 | 4 | 0 | 3 |
 | omsimulator | 30 | 42 | 41 | 0 | 1 | 3 | 1 | 3 |
 | fmpy | 5 | 7 | 7 | 0 | 0 | 2 | 0 | 2 |
 
 Engine-to-engine agreement, only where a comparison was recorded
-(reference ~ candidate):
+(reference ~ candidate; match/mismatch is equality, not correctness):
 
-| Pair | Pass | Fail | Invalid |
+| Pair | Match | Mismatch | Invalid |
 |---|---|---|---|
-| ssp4sim ~ omsimulator | 25 | 8 | 6 |
+| ssp4sim ~ omsimulator | 26 | 8 | 7 |
 | ssp4sim ~ fmpy | 7 | 0 | 0 |
 | omsimulator ~ fmpy | 7 | 0 | 0 |
 
@@ -43,13 +43,14 @@ reference baselines; `Ref N/E` counts diagnostic baselines that are recorded but
 not gated. A run being `ok` does not mean two engines agree — the second table
 counts that.
 
-A pair `Fail` means a judged signal or invariant missed its criterion. An
-`Invalid` pair means the gate could not judge it — for example a degenerate
-reference range leaves no variation to measure. `Invalid` is not a `fail`, and
-both are evidence to read against the fixture, not a broken engine claim. The
-latest runs behind this snapshot used pyssp4sim 0.3.6 and OMSimulator 3.0.0;
-the run manifests do not record engine versions, so a cell cannot be traced to
-an engine build from the artifact alone.
+A pair `Mismatch` means a judged signal or invariant missed its criterion: the
+engines do not agree. It is an equality result, not a correctness claim. An
+`Invalid` pair means the comparison criteria could not judge it — for example a
+degenerate reference range leaves no variation to measure. `Invalid` is not a
+`mismatch`. `Ref ok`/`Ref fail` are the trusted-reference gates; only those
+judge correctness. The latest runs behind this snapshot used pyssp4sim 0.4.1 and
+OMSimulator 3.0.0.post241; the run manifests do not record engine versions, so a
+cell cannot be traced to an engine build from the artifact alone.
 
 Per-model detail, including every verdict and the responsible fixture, is in
 [`models/STATUS.md`](models/STATUS.md).

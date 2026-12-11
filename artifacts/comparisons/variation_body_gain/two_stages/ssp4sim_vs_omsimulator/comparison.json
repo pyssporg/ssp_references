@@ -1,11 +1,11 @@
 {
-  "candidate_label": "omsimulator",
-  "gate": {
+  "agreement": {
     "reasons": [
       "gain.y: degenerate-signal (reference range=0 <= 0)"
     ],
     "status": "invalid"
   },
+  "candidate_label": "omsimulator",
   "metrics": "metrics.csv",
   "reference_label": "ssp4sim",
   "request": {

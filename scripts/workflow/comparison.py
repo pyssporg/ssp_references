@@ -2,7 +2,7 @@
 
 Measurement and the reviewed metric table come from ``pyssp_vv`` and
 ``pyssp_workflow.compare``. This module owns the artifact layout, the
-repository gate, and the comparison manifests.
+engine-agreement verdict, and the comparison manifests.
 """
 
 from __future__ import annotations
@@ -16,12 +16,12 @@ from pyssp_vv.evidence import read_metric_csv
 
 from utils.filesystem import reset_dir
 
-from .gate import (
-    SHIFT_TOLERANCE_SAMPLES,
-    GateOutcome,
-    combine_gate_outcomes,
-    evaluate_gate,
+from .agreement import (
+    AgreementOutcome,
+    agreement_from_criteria,
+    combine_agreement_outcomes,
 )
+from .criteria import SHIFT_TOLERANCE_SAMPLES, evaluate_criteria
 from .io import read_json, relative_path, resolve_path, write_json
 from .model_policy import signal_invariant_rows
 from .simulate import SimulationRun
@@ -106,11 +106,11 @@ class ComparisonRequest:
 
 @dataclass(frozen=True)
 class ComparisonRun:
-    """One measured pair: the upstream record plus the local gate payload."""
+    """One measured pair: the upstream record plus the local agreement payload."""
 
     request: ComparisonRequest
     record: compare.ComparisonRecord
-    gate: GateOutcome = GateOutcome(status="not_evaluated")
+    agreement: AgreementOutcome = AgreementOutcome(status="not_evaluated")
     max_signal_invariant_abs_error: float = 0.0
     signal_invariant_count: int = 0
 
@@ -140,7 +140,7 @@ class ComparisonRun:
     def to_dict(self) -> dict[str, object]:
         payload = self.record.to_dict(self.manifest_path.parent)
         payload["request"] = self.request.to_dict()
-        payload["gate"] = self.gate.to_dict()
+        payload["agreement"] = self.agreement.to_dict()
         payload["summary"] = self.summary_with_locals()
         return payload
 
@@ -155,7 +155,7 @@ class ComparisonRun:
         return cls(
             request=ComparisonRequest.from_manifest(path),
             record=compare.ComparisonRecord.from_dict(data, base_dir=path.parent),
-            gate=GateOutcome.from_dict(data.get("gate")),
+            agreement=AgreementOutcome.from_dict(data.get("agreement")),
             max_signal_invariant_abs_error=float(
                 summary.get("max_signal_invariant_abs_error", 0.0)
             ),
@@ -240,7 +240,7 @@ class ComparisonBatchRun:
     summary: dict[str, float | int | str]
     status: str = "completed"
     error: str | None = None
-    gate: GateOutcome = GateOutcome(status="not_evaluated")
+    agreement: AgreementOutcome = AgreementOutcome(status="not_evaluated")
 
     @property
     def manifest_path(self) -> Path:
@@ -267,13 +267,13 @@ class ComparisonBatchRun:
                         for run in comparison.request.runs
                     ],
                     "manifest": relative_path(run_dir, comparison.manifest_path),
-                    "gate": comparison.gate.to_dict(),
+                    "agreement": comparison.agreement.to_dict(),
                 }
                 for comparison in self.comparisons
             ],
             "status": self.status,
             "error": self.error,
-            "gate": self.gate.to_dict(),
+            "agreement": self.agreement.to_dict(),
         }
 
     def write_manifest(self) -> Path:
@@ -294,7 +294,7 @@ class ComparisonBatchRun:
             summary=data["summary"],
             status=data.get("status", "completed"),
             error=data.get("error"),
-            gate=GateOutcome.from_dict(data.get("gate")),
+            agreement=AgreementOutcome.from_dict(data.get("agreement")),
         )
 
 
@@ -334,8 +334,8 @@ def _summarize_batch(
             ),
             default=0,
         ),
-        "gate_result": combine_gate_outcomes(
-            comparison.gate for comparison in comparisons
+        "agreement_result": combine_agreement_outcomes(
+            comparison.agreement for comparison in comparisons
         ).status,
     }
 
@@ -391,10 +391,12 @@ def compare_runs(request: ComparisonRequest) -> ComparisonRun:
     run = ComparisonRun(
         request=request,
         record=record,
-        gate=evaluate_gate(
-            read_metric_csv(record.metrics_csv),
-            gate=setup.gate,
-            invariant_rows=invariant_rows,
+        agreement=agreement_from_criteria(
+            evaluate_criteria(
+                read_metric_csv(record.metrics_csv),
+                criteria=setup.criteria,
+                invariant_rows=invariant_rows,
+            )
         ),
         max_signal_invariant_abs_error=max(
             (float(row["max_abs_error"]) for row in invariant_rows),
@@ -416,8 +418,8 @@ def compare_run_batch(request: ComparisonBatchRequest) -> ComparisonBatchRun:
         request=request,
         comparisons=comparisons,
         summary=_summarize_batch(request.runs, comparisons),
-        gate=combine_gate_outcomes(
-            comparison.gate for comparison in comparisons
+        agreement=combine_agreement_outcomes(
+            comparison.agreement for comparison in comparisons
         ),
     )
     batch.write_manifest()

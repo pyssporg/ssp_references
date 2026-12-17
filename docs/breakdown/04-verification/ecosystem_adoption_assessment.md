@@ -42,16 +42,18 @@ See `ADR-005`, `ADR-007`, and `ADR-013`.
 ## 2. Simulation Results
 
 All registered cases were executed after the swap. The run matrix is the
-registry's, not an ad-hoc list. 57 of 58 registered simulation runs complete;
-the remaining OMSimulator run is the parameter-mapping parsing gap in §4.
+registry's, not an ad-hoc list. Every registered simulation completes or records
+its declared expected abort; `pyfmi_csv_source_sink` remains registered for
+ssp4sim only.
 
 | Fixture group | Result |
 | --- | --- |
 | BouncingBall, Dahlquist, Resource, Stair, VanDerPol | All registered backends run |
-| Deterministic signal fixtures (`signal_*`) | All registered backends run, except the known OMSimulator/ssp4sim gaps in §4 |
+| Deterministic signal fixtures (`signal_*`) | All registered backends run; `signal_init_loop_guard` records the declared OMSimulator abort |
 | dcmotor, ravs_v1 | Both registered backends run |
-| `pyfmi_csv_source_sink`, `scenario` | ssp4sim runs; these cases are registered for ssp4sim only |
-| `signal_parameter_inline_with_mapping` | ssp4sim runs; OMSimulator fails on parameter-mapping parsing |
+| `pyfmi_csv_source_sink` | ssp4sim runs; registered for ssp4sim only (OMSimulator fails at initialization) |
+| `scenario` | Both registered backends run |
+| `signal_parameter_inline_with_mapping` | Both registered backends run since OMSimulator 3.0.0.post254 |
 
 `pyssp_simulate` was **not a regression** for the registered matrix. The cases
 that still fail through the new substrate failed through the old adapters for

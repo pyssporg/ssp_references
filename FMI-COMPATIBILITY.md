@@ -20,7 +20,7 @@ corpus on a given engine.
 | Engine | Models | Cases | Ok | Missing | Abort | Ref ok | Ref fail | Ref N/E |
 |---|---|---|---|---|---|---|---|---|
 | ssp4sim | 33 | 45 | 45 | 0 | 0 | 4 | 0 | 3 |
-| omsimulator | 30 | 42 | 41 | 0 | 1 | 3 | 1 | 3 |
+| omsimulator | 32 | 44 | 43 | 0 | 1 | 3 | 1 | 3 |
 | fmpy | 5 | 7 | 7 | 0 | 0 | 2 | 0 | 2 |
 
 Engine-to-engine agreement, only where a comparison was recorded
@@ -28,7 +28,7 @@ Engine-to-engine agreement, only where a comparison was recorded
 
 | Pair | Match | Mismatch | Invalid |
 |---|---|---|---|
-| ssp4sim ~ omsimulator | 26 | 8 | 7 |
+| ssp4sim ~ omsimulator | 33 | 10 | 0 |
 | ssp4sim ~ fmpy | 7 | 0 | 0 |
 | omsimulator ~ fmpy | 7 | 0 | 0 |
 
@@ -49,7 +49,7 @@ engines do not agree. It is an equality result, not a correctness claim. An
 degenerate reference range leaves no variation to measure. `Invalid` is not a
 `mismatch`. `Ref ok`/`Ref fail` are the trusted-reference gates; only those
 judge correctness. The latest runs behind this snapshot used pyssp4sim 0.4.1 and
-OMSimulator 3.0.0.post241; the run manifests do not record engine versions, so a
+OMSimulator 3.0.0.post254; the run manifests do not record engine versions, so a
 cell cannot be traced to an engine build from the artifact alone.
 
 Per-model detail, including every verdict and the responsible fixture, is in

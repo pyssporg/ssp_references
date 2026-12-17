@@ -52,6 +52,15 @@ records.
   `heat_load`, `Wgt_On_Whl`, and `Aircraft_state`.
 - No connections; the component is the whole SSP.
 
+## Backends
+
+This fixture is registered for simulation with the following backends:
+
+- ssp4sim
+- omsimulator
+
+OMSimulator 3.0.0.post254 applies the SSV String parameter and runs the case.
+
 ## Strategy Role
 
 - Test SSV, SSM, and parameter setting in an SSP context.

@@ -43,6 +43,10 @@ This fixture is registered for simulation with the following backends:
 
 - ssp4sim
 
+OMSimulator is not registered for this fixture: on 3.0.0.post254 it fails at
+initialization with `source/error: unsupported or unavailable real value
+reference` (DD-014). ssp4sim runs it.
+
 ## Strategy Role
 
 - Exercise packaging a CSV-backed source FMU into an SSP.

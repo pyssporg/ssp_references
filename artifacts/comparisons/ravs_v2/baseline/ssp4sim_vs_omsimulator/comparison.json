@@ -1,14 +1,14 @@
 {
   "agreement": {
     "reasons": [
-      "adaption.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "adaption.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
       "adaption.sWsignals.TLiquid: criterion-exceeded (25.1017 > 3.23155 (max_abs_error))",
-      "atmos.Pamb: degenerate-signal (reference range=0 <= 0)",
+      "atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)",
       "consumer.outletTemp: criterion-exceeded (3.18153 > 2.86386 (max_abs_error))",
       "ecs_hw.LHexTout: criterion-exceeded (7.02391 > 2.98152 (max_abs_error))",
       "ecs_sw.TCoolingPack: criterion-exceeded (258.934 > 5.131 (max_abs_error))"
     ],
-    "status": "invalid"
+    "status": "mismatch"
   },
   "candidate_label": "omsimulator",
   "metrics": "metrics.csv",

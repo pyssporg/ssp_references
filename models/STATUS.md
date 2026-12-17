@@ -43,8 +43,8 @@ about correctness; read both against the fixture's `FIXTURE.md`.
 | VanDerPol / slow | ok | ok | ok | ok |
 | dcmotor / baseline | ok | ok | ok | - |
 | pyfmi_csv_source_sink / baseline | ok | ok | - | - |
-| scenario / baseline | ok | ok | - | - |
-| signal_parameter_inline_with_mapping / baseline | ok | ok | - | - |
+| scenario / baseline | ok | ok | ok | - |
+| signal_parameter_inline_with_mapping / baseline | ok | ok | ok | - |
 | signal_nested_pass_through / baseline | ok | ok | ok | - |
 | signal_nested_external_bindings / baseline | ok | ok | ok | - |
 | variation_source_swap / step | ok | ok | ok | - |
@@ -75,11 +75,11 @@ Engine-pair equality; `-` marks a case with no engine pair to compare.
 | Dahlquist / baseline | ssp4sim~omsimulator | match |
 | Dahlquist / baseline | ssp4sim~fmpy | match |
 | Dahlquist / baseline | omsimulator~fmpy | match |
-| ravs_v1 / baseline | ssp4sim~omsimulator | invalid |
-| ravs_v2 / baseline | ssp4sim~omsimulator | invalid |
-| Resource / baseline | ssp4sim~omsimulator | invalid |
+| ravs_v1 / baseline | ssp4sim~omsimulator | mismatch |
+| ravs_v2 / baseline | ssp4sim~omsimulator | mismatch |
+| Resource / baseline | ssp4sim~omsimulator | match |
 | signal_delay_detector / baseline | ssp4sim~omsimulator | mismatch |
-| signal_delay_detector / seidel | ssp4sim~omsimulator | invalid |
+| signal_delay_detector / seidel | ssp4sim~omsimulator | match |
 | signal_algebraic_loop / baseline | ssp4sim~omsimulator | match |
 | signal_nested_algebraic_loop / baseline | ssp4sim~omsimulator | mismatch |
 | signal_nested_algebraic_loop / la2 | ssp4sim~omsimulator | match |
@@ -92,7 +92,7 @@ Engine-pair equality; `-` marks a case with no engine pair to compare.
 | signal_step_gain / baseline | ssp4sim~fmpy | match |
 | signal_step_gain / baseline | omsimulator~fmpy | match |
 | signal_init_chain_guard / baseline | ssp4sim~omsimulator | match |
-| signal_init_loop / baseline | ssp4sim~omsimulator | invalid |
+| signal_init_loop / baseline | ssp4sim~omsimulator | match |
 | signal_init_loop_guard / baseline | - | - |
 | signal_step_product / baseline | ssp4sim~omsimulator | match |
 | signal_step_product / baseline | ssp4sim~fmpy | match |
@@ -110,9 +110,9 @@ Engine-pair equality; `-` marks a case with no engine pair to compare.
 | VanDerPol / slow | omsimulator~fmpy | match |
 | dcmotor / baseline | ssp4sim~omsimulator | mismatch |
 | pyfmi_csv_source_sink / baseline | - | - |
-| scenario / baseline | - | - |
-| signal_parameter_inline_with_mapping / baseline | - | - |
-| signal_nested_pass_through / baseline | ssp4sim~omsimulator | invalid |
+| scenario / baseline | ssp4sim~omsimulator | match |
+| signal_parameter_inline_with_mapping / baseline | ssp4sim~omsimulator | match |
+| signal_nested_pass_through / baseline | ssp4sim~omsimulator | match |
 | signal_nested_external_bindings / baseline | ssp4sim~omsimulator | match |
 | variation_source_swap / step | ssp4sim~omsimulator | match |
 | variation_source_swap / sine | ssp4sim~omsimulator | match |
@@ -128,7 +128,7 @@ Engine-pair equality; `-` marks a case with no engine pair to compare.
 | variation_nested / direct | ssp4sim~omsimulator | mismatch |
 | variation_nested / nested_gain | ssp4sim~omsimulator | mismatch |
 | variation_body_gain / one_stage | ssp4sim~omsimulator | mismatch |
-| variation_body_gain / two_stages | ssp4sim~omsimulator | invalid |
+| variation_body_gain / two_stages | ssp4sim~omsimulator | match |
 | signal_nested_parameter_bindings / baseline | ssp4sim~omsimulator | mismatch |
 
 ## Reference gates
@@ -159,7 +159,7 @@ backend did not run. Cases without a registered reference have no row.
 
 - 33 models, 45 registered cases
 - builds: 45/45 ok
-- simulations: 93 ok, 1 abort, 0 failed, 0 missing
-- result CSVs: 93/94 present
-- agreements: 40 match, 8 mismatch, 7 invalid, 0 not-evaluated, 0 missing
+- simulations: 95 ok, 1 abort, 0 failed, 0 missing
+- result CSVs: 95/96 present
+- agreements: 47 match, 10 mismatch, 0 invalid, 0 not-evaluated, 0 missing
 - gates: 9 pass, 1 fail, 0 invalid, 8 not-evaluated, 0 missing

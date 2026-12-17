@@ -32,10 +32,11 @@ Modelica FMUs. Parameter form: inline SSV + external SSM.
 This fixture is registered for simulation with the following backends:
 
 - ssp4sim
+- omsimulator
 
-OMSimulator is not registered for this fixture: its parameter parser fails on
-inline `ParameterValues` combined with a `ParameterMapping` (DD-014). ssp4sim
-applies both correctly.
+OMSimulator 3.0.0.post254 applies inline `ParameterValues` combined with a
+`ParameterMapping`; earlier versions failed on the combination (DD-014).
+ssp4sim applies both correctly.
 
 ## Structure
 

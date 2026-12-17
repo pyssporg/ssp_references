@@ -1,0 +1,40 @@
+{
+  "agreement": {
+    "reasons": [
+      "scenario.heat_load: flat-signal (reference range=0; judged by max_abs_error)",
+      "scenario.Wgt_On_Whl: flat-signal (reference range=0; judged by max_abs_error)",
+      "scenario.Aircraft_state: flat-signal (reference range=0; judged by max_abs_error)"
+    ],
+    "status": "match"
+  },
+  "candidate_label": "omsimulator",
+  "metrics": "metrics.csv",
+  "reference_label": "ssp4sim",
+  "request": {
+    "case": "baseline",
+    "runs": [
+      {
+        "backend": "ssp4sim",
+        "manifest": "../../../../simulation/scenario/baseline/ssp4sim/simulation.json"
+      },
+      {
+        "backend": "omsimulator",
+        "manifest": "../../../../simulation/scenario/baseline/omsimulator/simulation.json"
+      }
+    ]
+  },
+  "summary": {
+    "compared_signal_count": 5,
+    "max_abs_error": 3.333333000038463e-07,
+    "max_rel_error": 1.9999997960230782e-09,
+    "max_shift_abs_error": 3.333333000038463e-07,
+    "max_signal_invariant_abs_error": 0.0,
+    "mean_abs_error": 4.442202035903824e-08,
+    "min_coverage": 1.0,
+    "rmse": 5.440700708053589e-08,
+    "run_a_label": "ssp4sim",
+    "run_b_label": "omsimulator",
+    "signal_invariant_count": 0,
+    "time_points": 10001
+  }
+}

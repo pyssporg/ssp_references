@@ -15,18 +15,19 @@ pb_exempt: true
 **Scope:** `artifacts/simulation_registry.json` — audit every model/case/backend combination for documented rationale.  
 **Method:** Manual review of registry entries against on-disk SSP fixtures, FIXTURE.md content, and architecture decisions.
 
-## Current Coverage (2026-12-11)
+## Current Coverage (2026-12-17)
 
-The registry holds 33 models and 45 cases. OMSimulator 3.0.0.post241 now runs
+The registry holds 33 models and 45 cases. OMSimulator 3.0.0.post254 runs
 `signal_nested_pass_through`, `signal_nested_external_bindings`,
 `signal_nested_parameter_bindings`, `variation_nested` (`direct`, `nested_gain`),
-and `variation_body_gain` (`one_stage`, `two_stages`), so those cases list it
-alongside ssp4sim (DD-022). `signal_parameter_inline_with_mapping` remains
-ssp4sim-only because OMSimulator still fails on inline `ParameterValues` with a
-`ParameterMapping` (DD-014). `ravs_v2` and `GainOffset` now also list ssp4sim
-(DD-023): ssp4sim completes both, GainOffset matches its reference, and ravs_v2's
-engine agreement is invalid because the trajectories disagree. The audit table
-below is the 2026-05-20 snapshot.
+`variation_body_gain` (`one_stage`, `two_stages`), `scenario`, and
+`signal_parameter_inline_with_mapping`, so those cases list it alongside ssp4sim
+(DD-022). OMSimulator now handles inline `ParameterValues` with a
+`ParameterMapping`, closing the earlier DD-014 gap. `pyfmi_csv_source_sink`
+remains ssp4sim-only because OMSimulator fails at initialization on the CSV
+source FMU's real value reference. `signal_init_loop_guard` keeps its declared
+OMSimulator initialization abort. `ravs_v2` and `GainOffset` also list ssp4sim
+(DD-023). The audit table below is the 2026-05-20 snapshot.
 
 ## Audit Summary
 

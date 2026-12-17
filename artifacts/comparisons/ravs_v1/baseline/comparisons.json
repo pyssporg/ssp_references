@@ -1,21 +1,21 @@
 {
   "agreement": {
     "reasons": [
-      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "AdaptionUnit.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
       "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
-      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
+      "Atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)"
     ],
-    "status": "invalid"
+    "status": "mismatch"
   },
   "comparisons": [
     {
       "agreement": {
         "reasons": [
-          "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+          "AdaptionUnit.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
           "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
-          "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
+          "Atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)"
         ],
-        "status": "invalid"
+        "status": "mismatch"
       },
       "candidate_label": "omsimulator",
       "manifest": "ssp4sim_vs_omsimulator/comparison.json",
@@ -64,7 +64,7 @@
   },
   "status": "completed",
   "summary": {
-    "agreement_result": "invalid",
+    "agreement_result": "mismatch",
     "backend_count": 2,
     "comparison_count": 1,
     "max_abs_error": 16.910364329000004,

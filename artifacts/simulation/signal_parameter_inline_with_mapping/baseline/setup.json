@@ -2,7 +2,8 @@
   "analysis": "baseline",
   "analysis_root": "../../../analyses/signal_parameter_inline_with_mapping/baseline",
   "backends": [
-    "ssp4sim"
+    "ssp4sim",
+    "omsimulator"
   ],
   "case": "baseline",
   "compare_signals": [

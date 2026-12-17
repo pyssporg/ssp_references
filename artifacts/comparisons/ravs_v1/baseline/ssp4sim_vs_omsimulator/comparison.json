@@ -1,11 +1,11 @@
 {
   "agreement": {
     "reasons": [
-      "AdaptionUnit.sWsignals.Aircraft_State: degenerate-signal (reference range=0 <= 0)",
+      "AdaptionUnit.sWsignals.Aircraft_State: flat-signal (reference range=0; judged by max_abs_error)",
       "AdaptionUnit.sWsignals.TLiquid: criterion-exceeded (13.1146 > 3.11803 (max_abs_error))",
-      "Atmos.Pamb: degenerate-signal (reference range=0 <= 0)"
+      "Atmos.Pamb: flat-signal (reference range=0; judged by max_abs_error)"
     ],
-    "status": "invalid"
+    "status": "mismatch"
   },
   "candidate_label": "omsimulator",
   "metrics": "metrics.csv",

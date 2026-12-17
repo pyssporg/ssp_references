@@ -77,7 +77,7 @@ used as loop-resolution diagnostics, suitable for cross-engine comparison.
 | signal_sine_gain_add | ssp4sim, OMSimulator | Behavioral |
 | signal_step_product | ssp4sim, OMSimulator, FMPy | Behavioral |
 | signal_delay_detector | ssp4sim, OMSimulator | Behavioral |
-| signal_parameter_inline_with_mapping | ssp4sim | Behavioral |
+| signal_parameter_inline_with_mapping | ssp4sim, OMSimulator | Behavioral |
 | signal_nested_pass_through | ssp4sim, OMSimulator | Behavioral |
 | signal_nested_external_bindings | ssp4sim, OMSimulator | Behavioral |
 | signal_init_chain | ssp4sim, OMSimulator | Behavioral |
@@ -153,7 +153,7 @@ SSPs that test specific packaging or runtime features.
 | Model | Backends | Fixture tier |
 |-------|----------|--------------|
 | pyfmi_csv_source_sink | ssp4sim | Behavioral |
-| scenario | ssp4sim | Behavioral |
+| scenario | ssp4sim, OMSimulator | Behavioral |
 | variation_source_swap | ssp4sim, OMSimulator | Behavioral |
 | variation_body_gain | ssp4sim, OMSimulator | Build-level |
 | variation_attribute_set | ssp4sim, OMSimulator | Behavioral |

@@ -1,9 +1,9 @@
 {
   "agreement": {
     "reasons": [
-      "y: degenerate-signal (reference range=0 <= 0)"
+      "y: flat-signal (reference range=0; judged by max_abs_error)"
     ],
-    "status": "invalid"
+    "status": "match"
   },
   "candidate_label": "omsimulator",
   "metrics": "metrics.csv",

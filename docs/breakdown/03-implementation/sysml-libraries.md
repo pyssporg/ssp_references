@@ -36,7 +36,7 @@ composition layer is installed when a fixture drives FMI from SysML.
   `pyfmi_sysml` is the only package that composes them.
 - **One dialect:** both the SSP and FMI dialects draw markers, parameters, and
   variation from `pycps_sysml`; `sysmlpy==0.96.4` and
-  `pyssp-sysml-definitions` are its only runtime dependencies.
+  `pycps-sysml-definitions` are its only runtime dependencies.
 - **Exercised here:** `models/ssp/variation_*/build.py` and
   `tests/test_variation_cases.py` use the dialect and selection surface;
   `models/fmu/GainOffset/build.py` loads the canonical FMU architecture once
@@ -44,7 +44,7 @@ composition layer is installed when a fixture drives FMI from SysML.
   `pyfmi_interfaces`; the SSP build passes that architecture directory as an
   include and embeds the archive under `artifacts/build/GainOffset/`.
 - **Core definitions:** the installable vocabulary lives in
-  `pyssp_sysml_definitions` (`core.sysml`, package `PysspCore`, and
+  `pycps_sysml_definitions` (`core.sysml`, package `PysspCore`, and
   `interop.sysml`, package `PyfmiInterop`); `pycps_sysml.core_definitions()`
   re-exports its path. `load(model, *includes)` takes the model root first,
   then included definition roots under any package name; the core is one

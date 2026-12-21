@@ -53,7 +53,7 @@ capability.
   that transitively carries the whole stack); cross-repo development installs
   each sibling as an editable checkout from the flat ecosystem workspace
   (`pyssp_dev/repos/`). The dialect core vocabulary ships in
-  `pyssp_sysml_definitions` (`core.sysml`, package `PysspCore`);
+  `pycps_sysml_definitions` (`core.sysml`, package `PysspCore`);
   `pycps_sysml.core_definitions()` is a compatibility facade that re-exports
   its path, and fixtures load it as one include instead of redeclaring it.
   Edits belong in their own repositories.

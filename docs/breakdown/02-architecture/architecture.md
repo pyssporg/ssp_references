@@ -80,7 +80,7 @@ in SysML; the `SspModel` composition is then a boundary marker, selects the
 body with `ssp_meta.source`, and is never exported. The markers themselves are
 not authored in the fixture: the build passes the packaged core
 (`pycps_sysml.core_definitions()` or
-`pyssp_sysml_definitions.core_definitions()`) as one include, so their stored
+`pycps_sysml_definitions.core_definitions()`) as one include, so their stored
 keys are `PysspCore::<name>` while `Definition.name` stays bare. The fixture
 check rejects a local redeclaration (`ADR-019`), and included names are
 excluded from export.
@@ -295,7 +295,7 @@ pyssp_sysml, pyfmi_interfaces -> pyssp_standard (documents, validation, archive)
 |---|---|---|
 | `pycps_sysml` | the dialect home: parsing, IR, markers, parameters, variation, constraints | `sysmlpy` only |
 | `pyssp_sysml` | SSP implementer: SSD/SSV/SSM/SSP emission, SSD→SysML synthesis | `pycps_sysml`, `pyssp_standard` |
-| `pyfmi_sysml` | SysML composition: one-parse loading, reduction, source-taking FMI commands | `pycps_sysml`, `pyfmi_interfaces`, `pyfmi_interop`, `pyssp_sysml_definitions` |
+| `pyfmi_sysml` | SysML composition: one-parse loading, reduction, source-taking FMI commands | `pycps_sysml`, `pyfmi_interfaces`, `pyfmi_interop`, `pycps_sysml_definitions` |
 | `pyfmi_interfaces` | FMI 2.0 CS implementer: reduction model, modelDescription, C headers, Modelica connectors, FMI headers, FMU emission | `pyssp_standard` |
 
 Only SSD, SSV, SSM, SSP, and result CSV cross a library border; internal

@@ -24,6 +24,7 @@ LEVEL_BY_FILE: dict[str, str] = {
     "test_cross_project_contracts.py": "contract",
     "test_dialect_core.py": "static",
     "test_fmu_artifacts.py": "contract",
+    "test_graph_fixture.py": "integration",
     "test_legacy_experiment_fixtures.py": "integration",
     "test_markers.py": "static",
     "test_model_status.py": "component",

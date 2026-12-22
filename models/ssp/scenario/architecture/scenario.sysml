@@ -1,6 +1,28 @@
 package Scenario {
   private import ScalarValues::*;
   private import PysspCore::*;
+  private import PyfmiProducers::*;
+
+  port def RealSignal {
+    attribute value : Real;
+  }
+
+  attribute def ScenarioFmu :> FmuMetadata {
+    // The producer writes into artifacts/build/; the SSP packages that
+    // generated body.
+    attribute source = "artifacts/build/scenario/scenario.fmu";
+    attribute implementation = "CoSimulation";
+  }
+
+  part def Scenario :> ScenarioComponent {
+    doc /* Scenario-series source: one Real output per series in scenario_input. */
+    attribute fmu_meta : ScenarioFmu;
+    out port Alt : RealSignal;
+    out port Mach : RealSignal;
+    out port heat_load : RealSignal;
+    out port Wgt_On_Whl : RealSignal;
+    out port Aircraft_state : RealSignal;
+  }
 
   attribute def ScenarioDefaultExperiment :> DefaultExperiment {
     attribute startTime = 0.0;

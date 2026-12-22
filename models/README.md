@@ -187,8 +187,8 @@ Reusable signal-processing FMUs. These are the base units of the fixture
 hierarchy and are referenced by SSP fixtures during the build stage. A prepared
 FMU ships `fmu/` only; a Modelica source FMU adds `build.py` and its `.mo`
 file; a SysML-authored FMU carries `architecture/` and its source (a `src/`
-directory or `scenario.txt`). Each name links to the FMU's `FIXTURE.md`, or to
-its directory when the block has no separate note.
+directory). Each name links to the FMU's `FIXTURE.md`, or to its directory when
+the block has no separate note.
 
 | FMU | Source Type | Purpose |
 |-----|-------------|---------|
@@ -206,7 +206,6 @@ its directory when the block has no separate note.
 | [InitGuard](./fmu/InitGuard/) | Modelica | Rejects a zero connected input at initialization |
 | [LoopGain](./fmu/LoopGain/) | Modelica | One hop of a cross-FMU algebraic loop |
 | [GainOffset](./fmu/GainOffset/FIXTURE.md) | SysML (C source) | Minimal `FmuModel` exported through the FMI emitter |
-| [scenario](./fmu/scenario/FIXTURE.md) | SysML (scenario) | Pinned scenario body regenerated from `scenario.txt` |
 
 ## Fixture Tiers
 

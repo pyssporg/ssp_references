@@ -2,11 +2,10 @@
 
 ## Origin
 
-Migrated from the checked-in SSP fixture that wrapped the prebuilt `scenario`
-FMU (`modelDescription.xml` author/generation tool `scenario_fmu`, version
-`0.1.0`). The FMU ships a linux64 binary and is now the source fixture at
-`models/fmu/scenario/fmu`. The model body, parameter set, and experiment are
-authored in SysML.
+Migrated from the checked-in SSP fixture that wrapped a prebuilt `scenario`
+FMU. The checked-in body and its verify-only wrapper are gone; the SSP
+packages the producer output generated from
+`architecture/scenario.txt`.
 
 ## Overview
 
@@ -17,16 +16,18 @@ records.
 
 ## Architecture Source
 
-- `architecture/scenario.sysml` authors the exportable composition
+- `architecture/scenario.sysml` declares the complete fixture architecture:
+  the fixture-specific interface (`RealSignal`, `ScenarioFmu`, and
+  `part def Scenario :> ScenarioComponent`), the exportable composition
   (`System :> SspModel`), the `baseline :> Analysis`, and the model-owned
-  `ScenarioSet`.
-- The FMU-side definitions (`ScenarioParameters`, `RealSignal`, `ScenarioFmu`,
-  `part def Scenario`) have one home,
-  `models/fmu/scenario/architecture/Scenario.sysml`. The build loads that
-  directory through `build_fixture(includes=...)`; it does not copy or link the
-  FMU file.
-- Parameter interface: `ScenarioParameters :> ParameterInterface` with
-  `scenario_input : String`, declared together with the FMU.
+  `ScenarioSet`. The shared `ScenarioComponent` in
+  `pycps_sysml_definitions/producers.sysml` specializes `FmuModel` and owns the
+  `ScenarioParameters` port type and `parameters` port. The build loads the
+  single architecture root, builds the generated
+  `artifacts/build/scenario/scenario.fmu` through the graph route, and packages
+  it in the SSP; it does not copy or link a checked-in FMU body.
+- Parameter interface: shared `ScenarioParameters :> ParameterInterface` with
+  `scenario_input : String`.
 - Model-owned parameter set: `ScenarioSet :> ParameterSet` is applied inside
   `System`. The analysis is experiment-only.
 - No checked-in SSD, SSV, or SSM remains; the build generates them.
@@ -96,7 +97,9 @@ OMSimulator 3.0.0.post254 applies the SSV String parameter and runs the case.
 
 - Exported model: `artifacts/models/scenario/baseline/model/`
 - Analysis artifacts: `artifacts/analyses/scenario/baseline/`
-- FMU source: `models/fmu/scenario/fmu`
+- FMU source: `architecture/scenario.txt`, packaged into
+  `artifacts/build/scenario/scenario.fmu` by
+  `pyfmi_sysml.ScenarioBuilder`; no checked-in FMU body remains.
 - Parameter form: one model-owned SSV
   (`resources/parameter_sets/ScenarioSet.ssv`) with an inline
   `ssd:ParameterMapping`, applied as a single root `ParameterBinding`.
@@ -108,6 +111,9 @@ OMSimulator 3.0.0.post254 applies the SSV String parameter and runs the case.
   `signal_nested_external_bindings`.
 - The build packages no analysis scenario; the model SSP already carries it.
 - The build fixes a duplicate root binding that the old `build.py` produced.
+- The committed baseline embeds the producer-generated FMU. The FMI interface
+  and the trajectory check are the contract; the `.so` bytes are
+  toolchain-dependent and are not a cross-toolchain identity check.
 - Build: `python3 scripts/build_models.py run scenario`
 
 ## Typical Use

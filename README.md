@@ -195,13 +195,12 @@ which runs from the workspace root.
 ├── models/
 │   ├── README.md               # catalog: purpose, backends, fixture tier, FIXTURE.md
 │   ├── STATUS.md               # generated build/run/gate snapshot
-│   ├── fmu/                    # FMU building blocks, 15 directories
+│   ├── fmu/                    # FMU building blocks, 14 directories
 │   │   ├── BouncingBall/       # prepared FMUs: fmu/ only
 │   │   ├── Dahlquist/          #   (also Resource, Stair, VanDerPol)
 │   │   ├── DivideGuard/        # Modelica blocks: build.py + .mo + fmu/
 │   │   ├── Modelica.Blocks.*/  #   Add, Gain, Product, Sine, Step
-│   │   ├── GainOffset/         # SysML-authored: architecture/ + src/
-│   │   └── scenario/           # SysML-authored: architecture/ + scenario.txt
+│   │   └── GainOffset/         # SysML-authored: architecture/ + src/
 │   └── ssp/                    # 33 fixture directories; dcmotor keeps ssp/
 │       └── <model>/            # architecture/ or ssp/, build.py, FIXTURE.md,
 │                               #   references/*.csv on 5 models

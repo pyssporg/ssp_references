@@ -1,6 +1,7 @@
 package PyfmuCsvSourceSink {
   private import ScalarValues::*;
   private import PysspCore::*;
+  private import PyfmiProducers::*;
 
   attribute def PyfmuCsvSourceSinkDefaultExperiment :> DefaultExperiment {
     attribute startTime = 0.0;
@@ -9,10 +10,6 @@ package PyfmuCsvSourceSink {
 
   attribute def ScenarioSet :> ParameterSet {
     attribute k = 1.0;
-  }
-
-  port def CsvSourceParameters :> ParameterInterface {
-    attribute csv_path : String;
   }
 
   port def GainParameters :> ParameterInterface {
@@ -29,8 +26,6 @@ package PyfmuCsvSourceSink {
     attribute stepSize = 0.001;
   }
 
-  part def CsvComponent;
-
   attribute def CsvSourceFmu :> FmuMetadata {
     attribute source = "artifacts/build/pyfmi_csv_source_sink/CsvSource.fmu";
     attribute implementation = "CoSimulation";
@@ -41,9 +36,8 @@ package PyfmuCsvSourceSink {
     attribute implementation = "CoSimulation";
   }
 
-  part def CsvSource :> CsvComponent, FmuModel {
+  part def CsvSource :> CsvComponent {
     attribute fmu_meta : CsvSourceFmu;
-    in port parameters : CsvSourceParameters;
     out port y : RealSignal;
   }
 

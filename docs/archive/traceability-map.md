@@ -1,4 +1,4 @@
-<!-- GENERATED FILE — do not edit. Regenerate with `pb registers`. -->
+<!-- GENERATED FILE — do not edit. Regenerate with `bdf registers`. -->
 
 # Traceability Map
 
@@ -71,6 +71,11 @@ the leaf is the source of truth; the record is how the state got there.
 - **DD-020** — State: `02-architecture/architecture.md` (System Architecture) · Artifacts: `models/fmu/GainOffset`, `models/ssp/GainOffset`, `models/ssp/GainOffset/architecture/System.sysml`, `scripts/build_models.py`, `artifacts/build`, `tests/test_fmu_artifacts.py`, `docs/breakdown/02-architecture/architecture.md`, `docs/breakdown/03-implementation/workflow.md`
 - **DD-022** — State: `04-verification/simulation_registry_coverage_review.md` (Simulation Registry Coverage Review) · Artifacts: `artifacts/simulation_registry.json`, `models/ssp/signal_nested_pass_through/FIXTURE.md`, `models/ssp/signal_nested_external_bindings/FIXTURE.md`, `models/ssp/signal_nested_parameter_bindings/FIXTURE.md`, `models/ssp/variation_nested/FIXTURE.md`, `models/ssp/variation_body_gain/FIXTURE.md`
 - **DD-023** — State: `04-verification/simulation_registry_coverage_review.md` (Simulation Registry Coverage Review) · Artifacts: `artifacts/simulation_registry.json`, `models/ssp/ravs_v2/FIXTURE.md`, `models/ssp/GainOffset/FIXTURE.md`
+- **DD-025** — State: `03-implementation/workflow.md` (Build, analysis, and runtime workflow) · Artifacts: `scripts/graph_fixture.py`, `models/ssp/pyfmi_csv_source_sink/build.py`, `models/ssp/signal_step_gain/build.py`, `tests/test_graph_fixture.py`
+- **DD-026** — State: `03-implementation/workflow.md` (Build, analysis, and runtime workflow) · Artifacts: `scripts/graph_fixture.py`, `models/fmu/scenario/architecture/Scenario.sysml`, `models/ssp/scenario/build.py`, `tests/test_graph_fixture.py`
+- **DD-027** — State: `03-implementation/workflow.md` (Build, analysis, and runtime workflow) · Artifacts: `repos/pycps_sysml_definitions/src/pycps_sysml_definitions/producers.sysml`, `repos/pyfmi_sysml/src/pyfmi_sysml/definitions.py`, `repos/ssp_references/scripts/graph_fixture.py`, `models/ssp/pyfmi_csv_source_sink/architecture/pyfmi_csv_source_sink.sysml`, `models/fmu/scenario/architecture/Scenario.sysml`
+- **DD-028** — State: `03-implementation/workflow.md` (Build, analysis, and runtime workflow) · Artifacts: `models/fmu/scenario/scenario.txt`, `models/fmu/scenario/architecture/Scenario.sysml`, `models/ssp/scenario/build.py`, `models/ssp/scenario/FIXTURE.md`, `tests/test_graph_fixture.py`
+- **DD-029** — State: `03-implementation/workflow.md` (Build, analysis, and runtime workflow) · Artifacts: `models/ssp/scenario/architecture/01-scenario-fmu.sysml`, `models/ssp/scenario/architecture/scenario.txt`, `models/ssp/scenario/architecture/scenario.sysml`, `models/ssp/scenario/build.py`, `scripts/graph_fixture.py`, `tests/test_graph_fixture.py`
 
 ### Operation
 

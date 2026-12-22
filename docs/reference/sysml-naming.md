@@ -58,7 +58,7 @@ Product-breakdown identifiers are in
 
 - A signal port is named after the FMU variable and is not renamed to fit
   SysML: `heat_load` and `Alt` in
-  `models/fmu/scenario/architecture/Scenario.sysml`. This applies to the
+  `models/ssp/scenario/architecture/scenario.sysml`. This applies to the
   composing SSP architecture as well: `Alt` in
   `models/ssp/ravs_v2/architecture/03-components.sysml`.
 - `RealSignal` and `IntegerSignal` carry exactly one member, `value`:

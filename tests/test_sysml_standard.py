@@ -49,12 +49,12 @@ CORE_LIBRARY = pycps_sysml.core_definitions().parent
 KERNEL_LIBRARY = Path(sysmlpy.__file__).resolve().parent / "library" / "kernel"
 LIBRARIES = (CORE_LIBRARY, KERNEL_LIBRARY)
 
-# ``models/ssp/<name>/build.py`` reaches the FMU definitions through
-# ``build_fixture(includes=...)`` on the canonical FMU architecture directory
-# instead of copying or linking them. The parser gate mirrors that include.
+# ``models/ssp/<name>/build.py`` may reach an FMU definition through
+# ``build_fixture(includes=...)`` on a canonical FMU architecture directory.
+# The parser gate mirrors that include. The scenario FMU-side definitions were
+# folded into the SSP fixture root, so only GainOffset needs a cross-root gate.
 CROSS_ROOT_INPUTS: dict[str, tuple[str, ...]] = {
     "models/ssp/GainOffset": ("models/fmu/GainOffset/architecture",),
-    "models/ssp/scenario": ("models/fmu/scenario/architecture",),
 }
 
 # sysmlpy limitation: the warning fires for ``Real`` even when the fixture

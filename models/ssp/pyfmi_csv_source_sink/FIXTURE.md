@@ -4,8 +4,8 @@
 
 Assembled locally from `input/signals.csv`, a generated `CsvSource` FMU, and
 the shared `models/fmu/Modelica.Blocks.Math.Gain` fixture. The `CsvSource` FMU
-is built by `pyfmi_csv` during the fixture build and is not checked in under
-`models/`.
+is built by the `pyfmi_csv` graph builder during the fixture build and is not
+checked in under `models/`.
 
 ## Overview
 
@@ -20,9 +20,10 @@ inline mapping.
 - Analysis composition: `baseline :> Analysis`
 - No legacy SSD, SSV, SSM, or `experiments.xml` is checked into the model
   directory.
-- `CsvSource :> CsvComponent, FmuModel`; the standalone part-type marker
-  selects the producer and `FmuModel` supplies `fmu_meta`.
-  `CsvSourceFmu.source` names the explicit build location
+- `CsvSource :> CsvComponent`; the shared `PyfmiProducers` definition
+  specializes `FmuModel` and owns `CsvSourceParameters` plus the `parameters`
+  port. Specialization selects the producer; inherited `FmuModel` supplies
+  `fmu_meta`. `CsvSourceFmu.source` names the explicit build location
   `artifacts/build/pyfmi_csv_source_sink/CsvSource.fmu`, so the export packages
   the generated FMU as `resources/CsvSource.fmu`. The `sink` component's
   `GainFmu.source` is filled at export, so its SSD entry names
@@ -74,10 +75,14 @@ SSP as-is.
 
 ## Packaging Notes
 
-- `build.py` generates `CsvSource.fmu` from `input/signals.csv` at the
-  explicit `CsvSourceFmu.source` location, then exports the SSP; the export
-  packages the source FMU (no post-build attach step).
-- `generate ssp` packages `ScenarioSet` as
+- `build.py` runs `scripts/graph_fixture.py`, which generates `CsvSource.fmu`
+  from `input/signals.csv` at the explicit `CsvSourceFmu.source` location,
+  exports the SSP through `pycps_build`, then unpacks and strips it; the
+  export packages the source FMU (no post-build attach step).
+- This pilot build route expects the cross-repo workspace dependencies used by
+  the fixture (`pycps_build`, `pyfmi_sysml`, `pyssp_sysml`) to be installed
+  editable; the release-only `requirements.txt` does not yet provide them.
+- The graph route packages `ScenarioSet` as
   `resources/parameter_sets/ScenarioSet.ssv` with an inline parameter mapping.
   The build adds no parameter set.
 - No `experiments.xml` is packaged; the analysis descriptor supplies the window

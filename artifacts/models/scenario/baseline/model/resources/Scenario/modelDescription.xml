@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<fmiModelDescription fmiVersion="2.0" modelName="scenario" guid="9524b75e-dc71-47cd-a02f-e22b95a3f76d" author="scenario_fmu" version="0.1.0" generationTool="scenario_fmu" variableNamingConvention="structured" numberOfEventIndicators="0">
+<fmiModelDescription fmiVersion="2.0" modelName="scenario" guid="9524b75e-dc71-47cd-a02f-e22b95a3f76d" author="pyssporg" version="0.3.0" generationTool="pyfmi-scenario" variableNamingConvention="structured" numberOfEventIndicators="0">
   <CoSimulation modelIdentifier="scenario" canNotUseMemoryManagementFunctions="true" canHandleVariableCommunicationStepSize="true" canInterpolateInputs="false" />
   <DefaultExperiment startTime="0.0" stopTime="10.0" tolerance="0.0001" />
   <ModelVariables>

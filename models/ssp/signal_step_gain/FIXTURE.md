@@ -76,6 +76,7 @@ This fixture is registered for simulation with the following backends:
 - `models/fmu/Modelica.Blocks.Sources.Step/fmu`
 - `models/fmu/Modelica.Blocks.Math.Gain/fmu`
 - Build: `python3 scripts/build_models.py run signal_step_gain`
+- The model is built through the shared graph route (`scripts/graph_fixture.py`); the external root binding is applied afterwards with `pyssp_workflow.binding.bind`.
 
 ## Typical Use
 

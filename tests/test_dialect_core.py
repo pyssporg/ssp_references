@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 import pycps_sysml
+from pycps_sysml_definitions import producers_definitions
 from pycps_sysml.metadata import is_fmu_model, is_ssp_model, validate_role_markers
 from pycps_sysml.parameters import validate_marker_definitions
 
@@ -107,7 +108,9 @@ def test_every_fmu_component_specializes_fmu_model() -> None:
     """Drift caught: an FMU component carries fmu_meta but stays implicit."""
     implicit = []
     for directory in sorted({path.parent for path in _physical_sysml_files()}):
-        architecture = pycps_sysml.load(directory, pycps_sysml.core_definitions())
+        architecture = pycps_sysml.load(
+            directory, pycps_sysml.core_definitions(), producers_definitions()
+        )
         implicit.extend(
             f"{directory}: 'part def {definition.name}' carries fmu_meta but "
             "does not specialize FmuModel"

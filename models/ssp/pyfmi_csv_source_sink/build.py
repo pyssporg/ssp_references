@@ -8,24 +8,24 @@ explicit ``CsvSourceFmu.source`` location and packaged by the export.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from pyfmi_csv.packaging import package_fmu_from_csv
-from pyssp_workflow.authoring import build_fixture, report_builds
+from pyssp_workflow.authoring import report_builds
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from graph_fixture import build_graph_fixture
 
 SOURCE_CSV = Path(__file__).resolve().parent / "input" / "signals.csv"
-CSV_SOURCE_FMU = (
-    REPO_ROOT / "artifacts" / "build" / "pyfmi_csv_source_sink" / "CsvSource.fmu"
-)
 
 
 if __name__ == "__main__":
-    package_fmu_from_csv(SOURCE_CSV, CSV_SOURCE_FMU, "CsvSource")
-    builds = build_fixture(
+    builds = build_graph_fixture(
         model_dir=Path(__file__).resolve().parent,
         repo_root=REPO_ROOT,
         analyses=("baseline",),
+        builder_options={"CsvSource": {"csv_path": str(SOURCE_CSV)}},
     )
     raise SystemExit(report_builds(builds))

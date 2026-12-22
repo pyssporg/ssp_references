@@ -3,7 +3,7 @@ id: INFO-012
 type: info
 title: SysML libraries
 summary: pycps_sysml is the dialect home; pyssp_sysml emits SSP-family artifacts, pyfmi_sysml composes SysML for the pyfmi_interfaces FMI emitters.
-date: 2026-11-05
+date: 2026-12-22
 status: current
 ---
 
@@ -43,17 +43,16 @@ composition layer is installed when a fixture drives FMI from SysML.
   through `pyfmi_sysml.load_architecture` and drives its generators onto
   `pyfmi_interfaces`; the SSP build passes that architecture directory as an
   include and embeds the archive under `artifacts/build/GainOffset/`.
-- **Core definitions:** the installable vocabulary lives in
-  `pycps_sysml_definitions` (`core.sysml`, package `PysspCore`, and
-  `interop.sysml`, package `PyfmiInterop`); `pycps_sysml.core_definitions()`
-  re-exports its path. `load(model, *includes)` takes the model root first,
-  then included definition roots under any package name; the core is one
-  include (`load(dir, core_definitions())`, `pyssp --core-definitions`).
-  `pyfmi_sysml.load_architecture(source, includes=...)` adds the interop
-  vocabulary only when the model imports `PyfmiInterop`. Storage is package
-  scoped: the model's package keeps the bare name, another package is stored
-  as `<package>::<name>`, so the core shows up as `PysspCore::SspModel` in
-  `included_definitions` while `Definition.name` stays bare; a bare reference
-  resolves to a qualified key only when exactly one candidate matches. The
-  fixture check rejects a local redeclaration, and included names are excluded
-  from export (`ADR-019`).
+- **Standard definitions:** `pycps_sysml_definitions` installs `core.sysml`
+  (`PysspCore`), `interop.sysml` (`PyfmiInterop`), and `producers.sysml`
+  (`PyfmiProducers`); `pycps_sysml.core_definitions()` re-exports the core path.
+  Direct `pycps_sysml.load(model, *includes)` loads the model then its includes;
+  the core is one include (`load(dir, core_definitions())` or
+  `pyssp --core-definitions`). `pyfmi_sysml.load_architecture(source, includes=...)`
+  puts caller roots first, then eagerly appends and deduplicates resolved paths
+  for all three standard roots in one low-level load, never an import-triggered
+  reload. Storage is package scoped: model definitions keep bare names, other
+  packages use `<package>::<name>`; thus the core key is `PysspCore::SspModel`
+  while `Definition.name` stays bare. Bare references resolve to qualified keys
+  only for exactly one candidate. The fixture check rejects local redeclarations,
+  and export excludes included names (`ADR-019`).

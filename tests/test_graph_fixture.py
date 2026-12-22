@@ -12,6 +12,7 @@ import shutil
 from pathlib import Path
 
 import pycps_build
+import pycps_sysml
 import pytest
 from pycps_build import BuilderRegistry
 
@@ -143,6 +144,81 @@ class _AddonBuilder:
 
 class _StopBuild(Exception):
     pass
+
+
+def _stop_before_build(*_args: object) -> None:
+    raise _StopBuild
+
+
+def test_producer_model_loads_once_through_public_composition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PyfmiProducers cannot trigger a consumer-side dialect reload."""
+    caller_includes = (pycps_sysml.core_definitions(),)
+    architecture_dir = MODEL_DIR / "architecture"
+    architecture = graph_fixture.load_architecture(
+        architecture_dir, includes=caller_includes
+    )
+    assert "PyfmiProducers" in architecture.imports
+    public_calls: list[tuple[Path, tuple[Path | str, ...]]] = []
+
+    def load_once(source: Path, *, includes=()) -> object:
+        public_calls.append((source, tuple(includes)))
+        return architecture
+
+    def direct_load_forbidden(*_args: object) -> None:
+        raise AssertionError("producer import triggered a direct dialect reload")
+
+    monkeypatch.setattr(graph_fixture, "load_architecture", load_once)
+    monkeypatch.setattr(graph_fixture.pycps_sysml, "load", direct_load_forbidden)
+    monkeypatch.setattr(graph_fixture, "build_analysis", lambda *args, **kwargs: None)
+    monkeypatch.setattr(graph_fixture, "execute_graph", _stop_before_build)
+
+    with pytest.raises(_StopBuild):
+        build_graph_fixture(
+            model_dir=MODEL_DIR,
+            repo_root=REPO_ROOT,
+            registry=create_builder_registry(),
+            analyses=("baseline",),
+            artifacts_root=tmp_path / "out",
+            includes=caller_includes,
+        )
+
+    assert public_calls == [(architecture_dir, caller_includes)]
+
+
+def test_core_definitions_false_uses_only_caller_includes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Disabling bundled definitions leaves one direct, caller-only load."""
+    architecture = graph_fixture.load_architecture(MODEL_DIR / "architecture")
+    caller_includes = (tmp_path / "caller-vocabulary",)
+    direct_calls: list[tuple[Path, tuple[Path | str, ...]]] = []
+
+    def load_once(source: Path, *includes: Path | str) -> object:
+        direct_calls.append((source, includes))
+        return architecture
+
+    def public_load_forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("core_definitions=False must bypass the bundled loader")
+
+    monkeypatch.setattr(graph_fixture.pycps_sysml, "load", load_once)
+    monkeypatch.setattr(graph_fixture, "load_architecture", public_load_forbidden)
+    monkeypatch.setattr(graph_fixture, "build_analysis", lambda *args, **kwargs: None)
+    monkeypatch.setattr(graph_fixture, "execute_graph", _stop_before_build)
+
+    with pytest.raises(_StopBuild):
+        build_graph_fixture(
+            model_dir=MODEL_DIR,
+            repo_root=REPO_ROOT,
+            registry=create_builder_registry(),
+            analyses=("baseline",),
+            artifacts_root=tmp_path / "out",
+            core_definitions=False,
+            includes=caller_includes,
+        )
+
+    assert direct_calls == [(MODEL_DIR / "architecture", caller_includes)]
 
 
 def test_caller_registry_reaches_execute_graph_without_discovery(

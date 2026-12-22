@@ -37,7 +37,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import pycps_sysml
-import pycps_sysml_definitions
 from pycps_build import (
     ArtifactReceipt,
     BuilderRegistry,
@@ -46,13 +45,11 @@ from pycps_build import (
     execute_graph,
 )
 from pycps_sysml.parameters.variation import has_variation
-from pyssp_standard import unpack_archive
+from pyfmi_sysml import load_architecture
 
 from pyssp_workflow import fixture
 from pyssp_workflow.analysis import read_analysis_descriptor
-from pyssp_workflow.authoring import build_analysis
-from pyssp_workflow.authoring._dirs import reset_dir
-from pyssp_workflow.authoring._fmu import strip_model_exchange
+from pyssp_workflow.authoring import build_analysis, unpack_ssp_archive
 
 __all__ = ["build_graph_fixture"]
 
@@ -90,13 +87,15 @@ def build_graph_fixture(
     settings (for example ``{"CsvSource": {"csv_path": ...}}`` for the
     ``csv`` builder); it reaches ``BuildContext.builder_options`` unchanged.
     ``includes`` reaches the analysis CLI as repeated ``--architecture``
-    roots and the graph load as additional merge roots, after the model
-    root; ``core_definitions`` appends the dialect core after the caller's
-    includes, mirroring the CLI's ``--core-definitions``. Included roots
-    remain structural and are never built directly. The new SSP is
-    written to a temporary directory and unpacked with
-    :func:`pyssp_standard.unpack_archive` (``recursive_fmus=True``); the
-    temporary archive is never committed.
+    roots and the graph load as caller roots after the model root. With
+    ``core_definitions=True``, :func:`pyfmi_sysml.load_architecture` eagerly
+    adds and deduplicates the bundled standard vocabularies in one load. With
+    it false, one direct :func:`pycps_sysml.load` uses only the caller roots,
+    without bundled vocabularies. Included roots remain structural and are
+    never built directly. After a successful graph build,
+    :func:`pyssp_workflow.authoring.unpack_ssp_archive` resets the destination,
+    recursively unpacks the temporary SSP and its FMUs, and strips
+    model-exchange metadata before the temporary archive is removed.
     """
     if selections:
         raise ValueError(
@@ -114,18 +113,10 @@ def build_graph_fixture(
     name = model_name or model.name
     artifacts = fixture.artifacts_root(repo_root, artifacts_root)
     architecture_dir = model / "architecture"
-    load_roots = [*includes]
     if core_definitions:
-        load_roots.append(pycps_sysml.core_definitions())
-    architecture = pycps_sysml.load(architecture_dir, *load_roots)
-    if "PyfmiProducers" in architecture.imports:
-        producers_root = pycps_sysml_definitions.producers_definitions()
-        present = {Path(root).resolve() for root in load_roots}
-        if producers_root.resolve() not in present:
-            # Compatibility shortcut: SspBuilder reloads from source, so pass
-            # it the same roots until SSP assembly accepts a loaded Architecture.
-            load_roots.append(producers_root)
-            architecture = pycps_sysml.load(architecture_dir, *load_roots)
+        architecture = load_architecture(architecture_dir, includes=includes)
+    else:
+        architecture = pycps_sysml.load(architecture_dir, *includes)
     if has_variation(architecture):
         raise ValueError(
             f"{name}: architecture declares variation points; the graph helper "
@@ -147,7 +138,6 @@ def build_graph_fixture(
             core_definitions=core_definitions,
             includes=includes,
         )
-        reset_dir(model_build_dir)
         with tempfile.TemporaryDirectory(prefix=f"{model_build_dir.name}_") as temp:
             graph = build_graph(architecture, composition)
             context = BuildContext(
@@ -156,18 +146,12 @@ def build_graph_fixture(
                 output_dir=Path(temp),
                 architecture_path=architecture_dir,
                 fmu_root=Path(repo_root),
-                includes=tuple(load_roots),
+                includes=tuple(includes),
                 builder_options=builder_options or {},
             )
             result = execute_graph(graph, registry, context)
             archive = _ssp_archive(result.outputs)
-            unpack_archive(
-                archive,
-                model_build_dir,
-                recursive_fmus=True,
-                overwrite=True,
-            )
-        strip_model_exchange(model_build_dir)
+            unpack_ssp_archive(archive, model_build_dir)
         descriptor = read_analysis_descriptor(analysis_dir / "analysis.json")
         builds[analysis] = fixture.BuiltFixture(
             model_name=name,

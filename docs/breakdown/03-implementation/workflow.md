@@ -39,9 +39,18 @@ status: current
     `scripts/graph_fixture.py`: each fixture entry point creates a registry with
     `pyssp_workflow.authoring.create_builder_registry()` and passes it to the
     helper, which delegates the SSP step to `pycps_build` without builder
-    discovery. The helper keeps direct post-build binding outside itself and
-    returns the same build-record shape (`DD-025`). Producer parts in the model
-    root are ordinary graph nodes; included roots remain structural (`DD-029`).
+    discovery. With core definitions enabled, one
+    `pyfmi_sysml.load_architecture` call merges caller includes with eagerly
+    deduplicated standard vocabularies; disabling them selects one direct
+    `pycps_sysml.load` with caller includes only. The graph and `SspBuilder`
+    consume that same `BuildContext.architecture` without reloading. After a
+    successful build, the single SSP receipt feeds
+    `pyssp_workflow.authoring.unpack_ssp_archive`, which resets the model output,
+    recursively unpacks the temporary SSP and its FMUs, and strips
+    model-exchange metadata before the temporary archive is removed. The helper
+    keeps direct post-build binding outside itself and returns the same
+    build-record shape (`DD-025`). Producer parts in the model root are ordinary
+    graph nodes; included roots remain structural (`DD-029`).
   - `build_legacy_fixture` copies a checked-in SSP body instead.
   - Neither packages the scenario; binding does (`DD-011`).
 - **Pinned fixture toolchain**: the `GainOffset` FMU build is reproducible with

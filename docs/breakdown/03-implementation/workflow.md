@@ -3,7 +3,7 @@ id: INFO-008
 type: info
 title: Build, analysis, and runtime workflow
 summary: Build produces the analysis and model SSP; an explicit packaging step applies the scenario. Simulation runs the built SSP as-is.
-date: 2026-11-22
+date: 2026-12-22
 status: current
 ---
 
@@ -23,7 +23,7 @@ status: current
   - The FMU *definition* (`modelDescription.xml` and C headers) is a build
     output under `artifacts/build/<model>/`, and the committed `.fmu` archive
     carries it for consumers (`DD-019`).
-- **Model build**: two build scripts run FMU then SSP.
+- **Model build**: FMU source fixtures run an FMU build before the SSP build.
   - `models/fmu/<model>/build.py` loads the architecture once through the
     `pyfmi_sysml` composition layer (`load_architecture`, then the
     source-taking wrappers onto `pyfmi_interfaces`), exports the `FmuModel`
@@ -35,6 +35,11 @@ status: current
   - `pyssp_workflow.authoring.build_fixture` derives one model SSP per
     analysis from the system architecture (`System`) and returns their
     records; `report_builds` prints them.
+  - Simple non-variation SSP fixtures instead build through
+    `scripts/graph_fixture.py`: it delegates the SSP step to `pycps_build`,
+    keeps direct post-build binding outside the helper, and returns the same
+    build-record shape (`DD-025`). Producer parts in the model root are
+    ordinary graph nodes; included roots remain structural (`DD-029`).
   - `build_legacy_fixture` copies a checked-in SSP body instead.
   - Neither packages the scenario; binding does (`DD-011`).
 - **Pinned fixture toolchain**: the `GainOffset` FMU build is reproducible with

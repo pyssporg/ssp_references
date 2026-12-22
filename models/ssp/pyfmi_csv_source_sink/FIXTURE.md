@@ -4,8 +4,8 @@
 
 Assembled locally from `input/signals.csv`, a generated `CsvSource` FMU, and
 the shared `models/fmu/Modelica.Blocks.Math.Gain` fixture. The `CsvSource` FMU
-is built by `pyfmi_csv` during the fixture build and is not checked in under
-`models/`.
+is built by the `pyfmi_csv` graph builder during the fixture build and is not
+checked in under `models/`.
 
 ## Overview
 
@@ -20,11 +20,13 @@ inline mapping.
 - Analysis composition: `baseline :> Analysis`
 - No legacy SSD, SSV, SSM, or `experiments.xml` is checked into the model
   directory.
-- `CsvSourceFmu` deliberately has no `fmu_meta.source`: the SysML leaves the
-  inherited `source` slot unfilled, so the export emits the `source` component
-  with an empty `source` instead of a path. After export the build attaches the
-  generated FMU there as `resources/CsvSource.fmu`. The `sink` component's
-  `GainFmu.source` is filled at export, so its SSD entry already names
+- `CsvSource :> CsvComponent`; the shared `PyfmiProducers` definition
+  specializes `FmuModel` and owns `CsvSourceParameters` plus the `parameters`
+  port. Specialization selects the producer; inherited `FmuModel` supplies
+  `fmu_meta`. `CsvSourceFmu.source` names the explicit build location
+  `artifacts/build/pyfmi_csv_source_sink/CsvSource.fmu`, so the export packages
+  the generated FMU as `resources/CsvSource.fmu`. The `sink` component's
+  `GainFmu.source` is filled at export, so its SSD entry names
   `resources/Gain.fmu`.
 
 ## Analyses
@@ -73,19 +75,16 @@ SSP as-is.
 
 ## Packaging Notes
 
-- `build.py` exports the structure (the `source` component has an empty SSD
-  `source`), generates `CsvSource.fmu` from `input/signals.csv`, attaches it
-  to the `source` component with `SSP.attach_fmu`, then reopens the packaged
-  SSP and asserts that the resource exists and that the component's `source`
-  points at it.
-- `generate ssp` packages `ScenarioSet` as
+- `build.py` runs `scripts/graph_fixture.py`, which generates `CsvSource.fmu`
+  from `input/signals.csv` at the explicit `CsvSourceFmu.source` location,
+  exports the SSP through `pycps_build`, then unpacks and strips it; the
+  export packages the source FMU (no post-build attach step).
+- This pilot build route expects the cross-repo workspace dependencies used by
+  the fixture (`pycps_build`, `pyfmi_sysml`, `pyssp_sysml`) to be installed
+  editable; the release-only `requirements.txt` does not yet provide them.
+- The graph route packages `ScenarioSet` as
   `resources/parameter_sets/ScenarioSet.ssv` with an inline parameter mapping.
   The build adds no parameter set.
-- `SSP.attach_fmu` checks the SSD connectors and implementation against the FMU.
-- The attached FMU stays a `resources/CsvSource.fmu` archive rather than being
-  unpacked into `resources/CsvSource/` like the prebuilt FMUs. Engines accept
-  it, but the artifact shape is inconsistent; revisit if attached FMUs need the
-  same extraction and model-exchange stripping as exported ones.
 - No `experiments.xml` is packaged; the analysis descriptor supplies the window
   source.
 - Exported model: `artifacts/models/pyfmi_csv_source_sink/baseline/model/`

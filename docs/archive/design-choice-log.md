@@ -1,4 +1,4 @@
-<!-- GENERATED FILE — do not edit. Regenerate with `pb registers`. -->
+<!-- GENERATED FILE — do not edit. Regenerate with `bdf registers`. -->
 
 # Decision Log
 
@@ -7,6 +7,11 @@ stream.
 
 | Date | ID | Decision | Layers | Status | Record |
 |---|---|---|---|---|---|
+| 2026-12-22 | DD-029 | Scenario Fixture Folds the FMU-Side Source Into the SSP Root | implementation | accepted | `DD-029` |
+| 2026-12-22 | DD-028 | Scenario Fixture Drops the Pinned Producer Reference | implementation | accepted | `DD-028` |
+| 2026-12-22 | DD-027 | Producer Markers Ship in `PyfmiProducers` | implementation | accepted | `DD-027` |
+| 2026-12-22 | DD-026 | Scenario SSP Uses the Generated Producer Body | implementation | accepted | `DD-026` |
+| 2026-12-22 | DD-025 | pycps_build Drives Simple Fixture Builds | implementation | accepted | `DD-025` |
 | 2026-12-11 | DD-024 | Engine Comparison Is Agreement; Only a Reference Is a Gate | product | accepted | `DD-024` |
 | 2026-12-11 | DD-023 | Register ssp4sim for ravs_v2 and GainOffset | implementation | accepted | `DD-023` |
 | 2026-12-11 | DD-022 | Re-register OMSimulator for Nested-System and Variation Cases | implementation | accepted | `DD-022` |

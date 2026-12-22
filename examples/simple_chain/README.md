@@ -51,9 +51,9 @@ This example's `requirements.txt` pins its standalone release-wheel set:
 ## What the definition encodes
 
 `architecture/simple_chain.sysml` uses the `PysspCore` dialect roles owned by
-`pyssp_sysml_definitions` and re-exported by
+`pycps_sysml_definitions` and re-exported by
 `pycps_sysml.core_definitions()`
-(`repos/pyssp_sysml_definitions/src/pyssp_sysml_definitions/core.sysml`):
+(`repos/pycps_sysml_definitions/src/pycps_sysml_definitions/core.sysml`):
 
 - `Sine` and `Gain` are `FmuModel`s. Each `fmu_meta :> FmuMetadata` names its
   `source` under `models/fmu/` and `implementation = "CoSimulation"`.

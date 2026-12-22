@@ -20,18 +20,13 @@ from pathlib import Path
 
 import pytest
 
+from pycps_sysml_definitions import producers_definitions
 from pyssp_standard import SSV
 from pyssp_workflow.authoring import derive_ssd_from_sysml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 SSD = "{http://ssp-standard.org/SSP1/SystemStructureDescription}"
-
-#: Fixtures whose FMU-side definitions live in a separate root, mirroring the
-#: ``build_fixture(includes=...)`` their ``build.py`` passes.
-INCLUDES: dict[str, tuple[Path, ...]] = {
-    "scenario": (REPO_ROOT / "models" / "fmu" / "scenario" / "architecture",),
-}
 
 
 # model -> analysis, expected components, two-element connections, subsystems, form
@@ -347,7 +342,7 @@ def test_sysml_wiring(tmp_path: Path, model: str) -> None:
         REPO_ROOT / "models" / "ssp" / model / "architecture",
         output,
         "System",
-        includes=INCLUDES.get(model, ()),
+        includes=(producers_definitions(),),
     )
     system = _root(output)
     assert _components(system) == expected["components"]
@@ -381,8 +376,8 @@ def test_built_scenario_form(model: str) -> None:
     assert _form(system) == expected["form"]
 
 
-def test_pyfmi_csv_source_sink_structure_needs_no_fmu(tmp_path: Path) -> None:
-    """The CSV fixture's SysML defines the full structure without an FMU."""
+def test_pyfmi_csv_source_sink_structure_uses_its_explicit_source(tmp_path: Path) -> None:
+    """The CSV fixture's SysML names the CsvSource FMU source."""
     output = tmp_path / "pyfmi_csv_source_sink.ssd"
     derive_ssd_from_sysml(
         REPO_ROOT / "models" / "ssp" / "pyfmi_csv_source_sink" / "architecture",
@@ -394,7 +389,10 @@ def test_pyfmi_csv_source_sink_structure_needs_no_fmu(tmp_path: Path) -> None:
         element.get("name"): element.get("source")
         for element in system.findall(f"{SSD}Elements/{SSD}Component")
     }
-    assert sources == {"sink": "resources/Gain.fmu", "source": ""}
+    assert sources == {
+        "sink": "resources/Gain.fmu",
+        "source": "resources/CsvSource.fmu",
+    }
 
 
 SCENARIO_INPUT = (

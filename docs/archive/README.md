@@ -1,11 +1,11 @@
-<!-- GENERATED FILE — do not edit. Regenerate with `pb registers`. -->
+<!-- GENERATED FILE — do not edit. Regenerate with `bdf registers`. -->
 
 # Decision Stream
 
 Flat, dated history of every committed design choice. Current state lives
 in the layer leaves named by each record's `state:` field.
 
-Records live in the cold-storage archive; extract one with `pb archive read <ID>`.
+Records live in the cold-storage archive; extract one with `bdf archive read <ID>`.
 
 ## By Layer
 
@@ -131,6 +131,16 @@ Records live in the cold-storage archive; extract one with `pb archive read <ID>
   OMSimulator 3.0.0.post241 instantiates the nested-system and synthesized-body SSP shapes, so their cases list it again while the inline-mapping case stays ssp4sim-only.
 - **DD-023** — Register ssp4sim for ravs_v2 and GainOffset · accepted · 2026-12-11 · `DD-023`
   ssp4sim 0.4.1 completes both formerly single-engine fixtures, so they list it; ravs_v2 omits fuel.pmh.p from comparison because ssp4sim exposes it as fuel.pmhn.p.
+- **DD-025** — pycps_build Drives Simple Fixture Builds · accepted · 2026-12-22 · `DD-025`
+  Simple non-variation SysML fixture builds use the shared graph route; unsupported fixture classes stay on the existing path.
+- **DD-026** — Scenario SSP Uses the Generated Producer Body · accepted · 2026-12-22 · `DD-026`
+  The scenario fixture promotes its included producer part in the build graph and packages the generated FMU.
+- **DD-027** — Producer Markers Ship in `PyfmiProducers` · accepted · 2026-12-22 · `DD-027`
+  The CSV and scenario builder markers ship together in a conditionally imported producer vocabulary.
+- **DD-028** — Scenario Fixture Drops the Pinned Producer Reference · accepted · 2026-12-22 · `DD-028`
+  The scenario fixture keeps only the producer input, its SysML declaration, and the generated body.
+- **DD-029** — Scenario Fixture Folds the FMU-Side Source Into the SSP Root · accepted · 2026-12-22 · `DD-029`
+  The scenario fixture keeps one architecture root for producer definitions and system composition.
 
 ### Operation
 

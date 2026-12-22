@@ -32,7 +32,7 @@ from pathlib import Path
 import pyfmi_interfaces
 import pyfmi_sysml
 from pyssp_standard import FMU
-from pyssp_sysml_definitions import core_definitions
+from pycps_sysml_definitions import core_definitions
 
 MODEL_DIR = Path(__file__).resolve().parent
 REPO_ROOT = Path(__file__).resolve().parents[3]

@@ -79,9 +79,9 @@ SSP as-is.
   from `input/signals.csv` at the explicit `CsvSourceFmu.source` location,
   exports the SSP through `pycps_build`, then unpacks and strips it; the
   export packages the source FMU (no post-build attach step).
-- This pilot build route expects the cross-repo workspace dependencies used by
-  the fixture (`pycps_build`, `pyfmi_sysml`, `pyssp_sysml`) to be installed
-  editable; the release-only `requirements.txt` does not yet provide them.
+- This graph route uses the cross-repo editable workspace. `build.py` creates
+  its registry with `pyssp_workflow.authoring.create_builder_registry()`;
+  `scripts/graph_fixture.py` performs no builder discovery.
 - The graph route packages `ScenarioSet` as
   `resources/parameter_sets/ScenarioSet.ssv` with an inline parameter mapping.
   The build adds no parameter set.

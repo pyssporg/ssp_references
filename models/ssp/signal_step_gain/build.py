@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from pyssp_workflow.authoring import report_builds
+from pyssp_workflow.authoring import create_builder_registry, report_builds
 from pyssp_workflow.binding import bind
 from pyssp_workflow.analysis import read_scenario
 
@@ -21,9 +21,11 @@ if str(SCRIPTS_DIR) not in sys.path:
 from graph_fixture import build_graph_fixture
 
 if __name__ == "__main__":
+    registry = create_builder_registry()
     builds = build_graph_fixture(
         model_dir=Path(__file__).resolve().parent,
         repo_root=REPO_ROOT,
+        registry=registry,
         analyses=("baseline",),
     )
     scenario = read_scenario(builds["baseline"].descriptor)

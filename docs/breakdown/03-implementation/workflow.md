@@ -36,10 +36,12 @@ status: current
     analysis from the system architecture (`System`) and returns their
     records; `report_builds` prints them.
   - Simple non-variation SSP fixtures instead build through
-    `scripts/graph_fixture.py`: it delegates the SSP step to `pycps_build`,
-    keeps direct post-build binding outside the helper, and returns the same
-    build-record shape (`DD-025`). Producer parts in the model root are
-    ordinary graph nodes; included roots remain structural (`DD-029`).
+    `scripts/graph_fixture.py`: each fixture entry point creates a registry with
+    `pyssp_workflow.authoring.create_builder_registry()` and passes it to the
+    helper, which delegates the SSP step to `pycps_build` without builder
+    discovery. The helper keeps direct post-build binding outside itself and
+    returns the same build-record shape (`DD-025`). Producer parts in the model
+    root are ordinary graph nodes; included roots remain structural (`DD-029`).
   - `build_legacy_fixture` copies a checked-in SSP body instead.
   - Neither packages the scenario; binding does (`DD-011`).
 - **Pinned fixture toolchain**: the `GainOffset` FMU build is reproducible with

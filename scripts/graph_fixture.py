@@ -17,13 +17,8 @@ variation points raises before any build step runs, so no selected or
 redefined scope is silently built. Variation fixtures build through
 ``pyssp_workflow.authoring.build_fixture``.
 
-Builder registry: the explicit ``csv``/``fmu``/``scenario``/``ssp`` builders
-are registered when ``pyfmi_sysml`` and ``pyssp_sysml`` are importable.
-Standalone release requirements (``requirements.txt``) do not install
-``pyfmi-sysml``, so there the helper falls back to entry-point discovery
-(``default_registry()``); producer leaves then fail loudly with
-``BuilderSelectionError`` because no installed builder claims them.
-Requirements are not edited by this module.
+The caller supplies the workflow-owned ``BuilderRegistry``. It is passed to
+``execute_graph`` unchanged; this module performs no builder discovery.
 
 The exported SSP is written to a temporary directory that is never committed;
 only the unpacked, model-exchange-stripped layout lands in
@@ -48,7 +43,6 @@ from pycps_build import (
     BuilderRegistry,
     BuildContext,
     build_graph,
-    default_registry,
     execute_graph,
 )
 from pycps_sysml.parameters.variation import has_variation
@@ -61,28 +55,6 @@ from pyssp_workflow.authoring._dirs import reset_dir
 from pyssp_workflow.authoring._fmu import strip_model_exchange
 
 __all__ = ["build_graph_fixture"]
-
-
-def _builder_registry() -> BuilderRegistry:
-    """Explicit producer/ssp builders when importable, else entry-point discovery."""
-    try:
-        from pyfmi_sysml.builders.csv import CsvBuilder
-        from pyfmi_sysml.builders.fmu import FmuBuilder
-    except ImportError:
-        return default_registry()
-    from pyssp_sysml.builder import SspBuilder
-
-    registry = BuilderRegistry()
-    registry.register(CsvBuilder())
-    registry.register(FmuBuilder())
-    try:
-        from pyfmi_sysml.builders.scenario import ScenarioBuilder
-    except ImportError:
-        pass
-    else:
-        registry.register(ScenarioBuilder())
-    registry.register(SspBuilder())
-    return registry
 
 
 def _ssp_archive(outputs: Mapping[str, ArtifactReceipt]) -> Path:
@@ -99,6 +71,7 @@ def build_graph_fixture(
     *,
     model_dir: Path | str,
     repo_root: Path | str,
+    registry: BuilderRegistry,
     model_name: str | None = None,
     composition: str = "System",
     analyses: Sequence[str],
@@ -186,7 +159,7 @@ def build_graph_fixture(
                 includes=tuple(load_roots),
                 builder_options=builder_options or {},
             )
-            result = execute_graph(graph, _builder_registry(), context)
+            result = execute_graph(graph, registry, context)
             archive = _ssp_archive(result.outputs)
             unpack_archive(
                 archive,

@@ -11,12 +11,15 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pycps_build
 import pytest
+from pycps_build import BuilderRegistry
 
-from pyssp_workflow.analysis import read_scenario
-from pyssp_workflow.authoring import report_builds
-from pyssp_workflow.binding import bind
+import graph_fixture
 from graph_fixture import build_graph_fixture
+from pyssp_workflow.analysis import read_scenario
+from pyssp_workflow.authoring import create_builder_registry, report_builds
+from pyssp_workflow.binding import bind
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = REPO_ROOT / "models" / "ssp" / "pyfmi_csv_source_sink"
@@ -65,6 +68,7 @@ def _build(tmp_path: Path):
     return build_graph_fixture(
         model_dir=fixture_dir,
         repo_root=fmu_root,
+        registry=create_builder_registry(),
         model_name="pyfmi_csv_source_sink",
         analyses=("baseline",),
         artifacts_root=tmp_path / "out",
@@ -89,6 +93,7 @@ def _signal_build(tmp_path: Path):
     builds = build_graph_fixture(
         model_dir=fixture_dir,
         repo_root=fmu_root,
+        registry=create_builder_registry(),
         model_name="signal_step_gain",
         analyses=("baseline",),
         artifacts_root=tmp_path / "signal_out",
@@ -110,6 +115,7 @@ def _scenario_build(tmp_path: Path):
     return build_graph_fixture(
         model_dir=fixture_dir,
         repo_root=fmu_root,
+        registry=create_builder_registry(),
         model_name="scenario",
         analyses=("baseline",),
         artifacts_root=tmp_path / "scenario_out",
@@ -120,6 +126,54 @@ def _scenario_build(tmp_path: Path):
             }
         },
     )
+
+
+class _AddonBuilder:
+    id = "addon"
+
+    def rank(self, part, architecture):
+        return None
+
+    def handles(self, part, architecture):
+        return False
+
+    def build(self, node, context):
+        raise NotImplementedError
+
+
+class _StopBuild(Exception):
+    pass
+
+
+def test_caller_registry_reaches_execute_graph_without_discovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("implicit builder discovery is forbidden")
+
+    monkeypatch.setattr(pycps_build, "default_registry", forbidden)
+    monkeypatch.setattr(BuilderRegistry, "discover", forbidden)
+    monkeypatch.setattr(pycps_build.registry, "entry_points", forbidden)
+    addon = _AddonBuilder()
+    registry = create_builder_registry(addons=(addon,))
+
+    monkeypatch.setattr(graph_fixture, "build_analysis", lambda *args, **kwargs: None)
+
+    def stop_at_execute(graph, candidate, context):
+        assert candidate is registry
+        assert candidate.get(addon.id) is addon
+        raise _StopBuild
+
+    monkeypatch.setattr(graph_fixture, "execute_graph", stop_at_execute)
+
+    with pytest.raises(_StopBuild):
+        build_graph_fixture(
+            model_dir=MODEL_DIR,
+            repo_root=REPO_ROOT,
+            registry=registry,
+            analyses=("baseline",),
+            artifacts_root=tmp_path / "out",
+        )
 
 
 def test_graph_build_reproduces_committed_baseline(tmp_path: Path) -> None:
@@ -244,6 +298,7 @@ def test_selections_are_rejected(tmp_path: Path) -> None:
         build_graph_fixture(
             model_dir=MODEL_DIR,
             repo_root=REPO_ROOT,
+            registry=create_builder_registry(),
             analyses=("baseline",),
             artifacts_root=tmp_path / "out",
             selections={"baseline": {"source": "stepImplementation"}},
@@ -257,6 +312,7 @@ def test_configurations_are_rejected(tmp_path: Path) -> None:
         build_graph_fixture(
             model_dir=MODEL_DIR,
             repo_root=REPO_ROOT,
+            registry=create_builder_registry(),
             analyses=("baseline",),
             artifacts_root=tmp_path / "out",
             configurations={"baseline": "SomeConfiguration"},
@@ -270,6 +326,7 @@ def test_variation_model_is_rejected(tmp_path: Path) -> None:
         build_graph_fixture(
             model_dir=VARIATION_MODEL_DIR,
             repo_root=REPO_ROOT,
+            registry=create_builder_registry(),
             analyses=("baseline",),
             artifacts_root=tmp_path / "out",
         )

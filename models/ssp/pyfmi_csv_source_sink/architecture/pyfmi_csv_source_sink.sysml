@@ -29,7 +29,10 @@ package PyfmuCsvSourceSink {
     attribute stepSize = 0.001;
   }
 
+  part def CsvComponent;
+
   attribute def CsvSourceFmu :> FmuMetadata {
+    attribute source = "artifacts/build/pyfmi_csv_source_sink/CsvSource.fmu";
     attribute implementation = "CoSimulation";
   }
 
@@ -38,7 +41,7 @@ package PyfmuCsvSourceSink {
     attribute implementation = "CoSimulation";
   }
 
-  part def CsvSource :> FmuModel {
+  part def CsvSource :> CsvComponent, FmuModel {
     attribute fmu_meta : CsvSourceFmu;
     in port parameters : CsvSourceParameters;
     out port y : RealSignal;

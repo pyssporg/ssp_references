@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fmiModelDescription fmiVersion="2.0" modelName="CsvSource" guid="25e92897-da79-54d9-86d1-f1020d2ba4b3" generationTool="pyfmi_interfaces tooling" generationDateAndTime="2000-01-01T00:00:00Z" variableNamingConvention="structured">
+  <CoSimulation modelIdentifier="CsvSource" />
+  <ModelVariables>
+    <ScalarVariable name="csv_path" valueReference="0" causality="parameter" variability="fixed">
+      <String start="data/signals.csv" />
+    </ScalarVariable>
+    <ScalarVariable name="y" valueReference="1" causality="output" variability="continuous">
+      <Real />
+    </ScalarVariable>
+  </ModelVariables>
+  <ModelStructure>
+    <Outputs>
+      <Unknown index="2" />
+    </Outputs>
+    <InitialUnknowns>
+      <Unknown index="2" />
+    </InitialUnknowns>
+  </ModelStructure>
+</fmiModelDescription>

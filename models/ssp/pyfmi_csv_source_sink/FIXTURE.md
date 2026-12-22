@@ -20,11 +20,12 @@ inline mapping.
 - Analysis composition: `baseline :> Analysis`
 - No legacy SSD, SSV, SSM, or `experiments.xml` is checked into the model
   directory.
-- `CsvSourceFmu` deliberately has no `fmu_meta.source`: the SysML leaves the
-  inherited `source` slot unfilled, so the export emits the `source` component
-  with an empty `source` instead of a path. After export the build attaches the
-  generated FMU there as `resources/CsvSource.fmu`. The `sink` component's
-  `GainFmu.source` is filled at export, so its SSD entry already names
+- `CsvSource :> CsvComponent, FmuModel`; the standalone part-type marker
+  selects the producer and `FmuModel` supplies `fmu_meta`.
+  `CsvSourceFmu.source` names the explicit build location
+  `artifacts/build/pyfmi_csv_source_sink/CsvSource.fmu`, so the export packages
+  the generated FMU as `resources/CsvSource.fmu`. The `sink` component's
+  `GainFmu.source` is filled at export, so its SSD entry names
   `resources/Gain.fmu`.
 
 ## Analyses
@@ -73,19 +74,12 @@ SSP as-is.
 
 ## Packaging Notes
 
-- `build.py` exports the structure (the `source` component has an empty SSD
-  `source`), generates `CsvSource.fmu` from `input/signals.csv`, attaches it
-  to the `source` component with `SSP.attach_fmu`, then reopens the packaged
-  SSP and asserts that the resource exists and that the component's `source`
-  points at it.
+- `build.py` generates `CsvSource.fmu` from `input/signals.csv` at the
+  explicit `CsvSourceFmu.source` location, then exports the SSP; the export
+  packages the source FMU (no post-build attach step).
 - `generate ssp` packages `ScenarioSet` as
   `resources/parameter_sets/ScenarioSet.ssv` with an inline parameter mapping.
   The build adds no parameter set.
-- `SSP.attach_fmu` checks the SSD connectors and implementation against the FMU.
-- The attached FMU stays a `resources/CsvSource.fmu` archive rather than being
-  unpacked into `resources/CsvSource/` like the prebuilt FMUs. Engines accept
-  it, but the artifact shape is inconsistent; revisit if attached FMUs need the
-  same extraction and model-exchange stripping as exported ones.
 - No `experiments.xml` is packaged; the analysis descriptor supplies the window
   source.
 - Exported model: `artifacts/models/pyfmi_csv_source_sink/baseline/model/`

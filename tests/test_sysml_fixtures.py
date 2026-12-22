@@ -381,8 +381,8 @@ def test_built_scenario_form(model: str) -> None:
     assert _form(system) == expected["form"]
 
 
-def test_pyfmi_csv_source_sink_structure_needs_no_fmu(tmp_path: Path) -> None:
-    """The CSV fixture's SysML defines the full structure without an FMU."""
+def test_pyfmi_csv_source_sink_structure_uses_its_explicit_source(tmp_path: Path) -> None:
+    """The CSV fixture's SysML names the CsvSource FMU source."""
     output = tmp_path / "pyfmi_csv_source_sink.ssd"
     derive_ssd_from_sysml(
         REPO_ROOT / "models" / "ssp" / "pyfmi_csv_source_sink" / "architecture",
@@ -394,7 +394,10 @@ def test_pyfmi_csv_source_sink_structure_needs_no_fmu(tmp_path: Path) -> None:
         element.get("name"): element.get("source")
         for element in system.findall(f"{SSD}Elements/{SSD}Component")
     }
-    assert sources == {"sink": "resources/Gain.fmu", "source": ""}
+    assert sources == {
+        "sink": "resources/Gain.fmu",
+        "source": "resources/CsvSource.fmu",
+    }
 
 
 SCENARIO_INPUT = (
